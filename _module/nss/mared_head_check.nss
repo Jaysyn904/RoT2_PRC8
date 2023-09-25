@@ -1,0 +1,18 @@
+//::///////////////////////////////////////////////
+//:: FileName mared_head_check
+//:://////////////////////////////////////////////
+//:://////////////////////////////////////////////
+//:: Created By: Script Wizard
+//:: Created On: 7/4/2003 12:32:16 PM
+//:://////////////////////////////////////////////
+#include "nw_i0_tool"
+
+int StartingConditional()
+{
+
+	// Make sure the PC speaker has these items in their inventory
+	if(!HasItem(GetPCSpeaker(), "MaredsHead"))
+		return FALSE;
+
+	return TRUE;
+}

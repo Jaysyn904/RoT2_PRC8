@@ -1,0 +1,18 @@
+//::///////////////////////////////////////////////
+//:: FileName mared_ring_chk
+//:://////////////////////////////////////////////
+//:://////////////////////////////////////////////
+//:: Created By: Script Wizard
+//:: Created On: 7/20/2003 8:45:39 PM
+//:://////////////////////////////////////////////
+#include "nw_i0_tool"
+
+int StartingConditional()
+{
+
+	// Make sure the PC speaker has these items in their inventory
+	if(!HasItem(GetPCSpeaker(), "MAREDRING"))
+		return FALSE;
+
+	return TRUE;
+}

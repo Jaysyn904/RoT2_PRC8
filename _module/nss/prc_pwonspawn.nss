@@ -1,0 +1,18 @@
+//::///////////////////////////////////////////////
+//:: On Spawn In Customization
+//:: prc_pw_onspawn
+//:: Copyright (c) 2001 Bioware Corp.
+//:://////////////////////////////////////////////
+/*
+	Is a catch all for what would normally be in 
+	nw_c2_default9
+*/
+//:://////////////////////////////////////////////
+
+void main()
+{
+
+SetLocalInt( OBJECT_SELF, "firebomb",0);
+}
+
+

@@ -1,0 +1,18 @@
+//::///////////////////////////////////////////////
+//:: FileName spirit_item_chk
+//:://////////////////////////////////////////////
+//:://////////////////////////////////////////////
+//:: Created By: Script Wizard
+//:: Created On: 7/20/2003 10:40:59 AM
+//:://////////////////////////////////////////////
+#include "nw_i0_tool"
+
+int StartingConditional()
+{
+
+	// Make sure the PC speaker has these items in their inventory
+	if(!HasItem(GetPCSpeaker(), "REBFINGER"))
+		return FALSE;
+
+	return TRUE;
+}
