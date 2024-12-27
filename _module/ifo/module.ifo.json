@@ -2606,7 +2606,7 @@
   },
   "Mod_MinGameVer": {
     "type": "cexostring",
-    "value": "1.87"
+    "value": "1.88"
   },
   "Mod_MinPerHour": {
     "type": "byte",
@@ -2615,7 +2615,7 @@
   "Mod_Name": {
     "type": "cexolocstring",
     "value": {
-      "0": "Trinity II Build 001"
+      "0": "Trinity II [PRC8]"
     }
   },
   "Mod_OnAcquirItem": {
@@ -2734,6 +2734,10 @@
     "type": "cexostring",
     "value": "MODULE"
   },
+  "Mod_UUID": {
+    "type": "cexostring",
+    "value": ""
+  },
   "Mod_Version": {
     "type": "dword",
     "value": 3
@@ -2787,7 +2791,7 @@
         },
         "Value": {
           "type": "int",
-          "value": 15
+          "value": 1
         }
       },
       {
@@ -2945,6 +2949,66 @@
         "Name": {
           "type": "cexostring",
           "value": "PRC_BARD_LIGHT_ARMOR_SPELLCASTING"
+        },
+        "Type": {
+          "type": "dword",
+          "value": 1
+        },
+        "Value": {
+          "type": "int",
+          "value": 1
+        }
+      },
+      {
+        "__struct_id": 0,
+        "Name": {
+          "type": "cexostring",
+          "value": "PRC_XP_USE_SIMPLE_LA"
+        },
+        "Type": {
+          "type": "dword",
+          "value": 1
+        },
+        "Value": {
+          "type": "int",
+          "value": 1
+        }
+      },
+      {
+        "__struct_id": 0,
+        "Name": {
+          "type": "cexostring",
+          "value": "PRC_XP_USE_SIMPLE_RACIAL_HD"
+        },
+        "Type": {
+          "type": "dword",
+          "value": 1
+        },
+        "Value": {
+          "type": "int",
+          "value": 1
+        }
+      },
+      {
+        "__struct_id": 0,
+        "Name": {
+          "type": "cexostring",
+          "value": "PRC_XP_USE_SIMPLE_RACIAL_HD_NO_FREE_XP"
+        },
+        "Type": {
+          "type": "dword",
+          "value": 1
+        },
+        "Value": {
+          "type": "int",
+          "value": 1
+        }
+      },
+      {
+        "__struct_id": 0,
+        "Name": {
+          "type": "cexostring",
+          "value": "PRC_XP_USE_SETXP"
         },
         "Type": {
           "type": "dword",

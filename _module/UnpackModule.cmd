@@ -1,1 +1,1 @@
-Module.Packer.exe "Realms of Trinity II [PRC].mod" u
+Module.Packer.exe "Realms of Trinity II [PRC8].mod" u
