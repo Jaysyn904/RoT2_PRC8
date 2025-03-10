@@ -12,6 +12,7 @@ void main ()
 
     AddJournalQuestEntry("xprules", 1, oPlayer, FALSE, FALSE, FALSE);
     AddJournalQuestEntry("lvl_adj", 1, oPlayer, FALSE, FALSE, FALSE);
+	AddJournalQuestEntry("JRNL_PRC8", 1, oPlayer, FALSE, FALSE, FALSE);
 
     cs_DestroyStolenItems(oPlayer);                         // Destroy any stolen items
     cs_LimitGoldInBank(oPlayer, 20000000);                  // Limit gold in bank
