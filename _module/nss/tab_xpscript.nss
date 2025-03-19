@@ -198,7 +198,7 @@ float PWFXP_CR_MODIFIER = PWFXP_SCALAR / (PWFXP_CR_NOXP - PWFXP_CR_REDUCTION);
 
 int PWFXP_GetTotalClassLevel(object oPC)
 {
-  return GetLevelByPosition(1,oPC) + GetLevelByPosition(2,oPC) + GetLevelByPosition(3,oPC) + GetLevelByPosition(4,oPC)+ GetLevelByPosition(5,oPC) + GetLevelByPosition(6,oPC);
+  return GetLevelByPosition(1,oPC) + GetLevelByPosition(2,oPC) + GetLevelByPosition(3,oPC) + GetLevelByPosition(4,oPC)+ GetLevelByPosition(5,oPC) + GetLevelByPosition(6,oPC)+ GetLevelByPosition(7,oPC) + GetLevelByPosition(8,oPC);
 }
 
 float PWFXP_GetECLModifier(object oPC)

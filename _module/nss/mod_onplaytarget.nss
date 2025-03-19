@@ -2,7 +2,7 @@
 
 void main()
 {
-	ExecuteScript("prc_onplaytarget");
-	
 	NUI_HandleEvents(GetLastPlayerToSelectTarget());
+	
+	ExecuteScript("prc_onplaytarget");
 }
