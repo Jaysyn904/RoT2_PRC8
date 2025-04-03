@@ -1,5 +1,5 @@
-# Realms of Trinity II [PRC]
+# Realms of Trinity II [PRC8]
 
-Repository for the PRC'd version of the Realms of Trinity II persistent world module.
+Repository for the PRC8 version of the Realms of Trinity II persistent world module.
 
 https://neverwintervault.org/rolovault/projects/nwn1/modules/3595/
