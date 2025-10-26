@@ -13,5 +13,5 @@
 void main()
 {
     ExecuteScript("nw_c2_default7", OBJECT_SELF);
-    ExecuteScript("tab_xp_multi",OBJECT_SELF);
+    //ExecuteScript("tab_xp_multi",OBJECT_SELF);
 }

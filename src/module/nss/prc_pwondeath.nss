@@ -24,13 +24,14 @@ void main()
 		return;
 	}	
 
-	ExecuteScript("tab_xpscript",OBJECT_SELF);
+	//ExecuteScript("tab_xpscript",OBJECT_SELF);
+	ExecuteScript("pwfxp",OBJECT_SELF);
 
     SpeakString("NW_I_AM_DEAD", TALKVOLUME_SILENT_TALK);
     //Shout Attack my target, only works with the On Spawn In setup
     SpeakString("NW_ATTACK_MY_TARGET", TALKVOLUME_SILENT_TALK);
 
- if(NPC_XP == 1)
+ /* if(NPC_XP == 1)
  {
     float fCR = GetChallengeRating(OBJECT_SELF);
     int nMonsterXP;
@@ -167,5 +168,5 @@ void main()
              GiveXPToCreature(oPC, nCharXP);
         oPC = GetNextFactionMember(oKiller, TRUE);
     }
- }
+ } */
 }

@@ -24,6 +24,7 @@
 #include "x0_i0_position"
 #include "X0_INC_HENAI"
 #include "x3_inc_skin"
+#include "prc_racial_const"
 
 /*
 
@@ -638,7 +639,7 @@ int HorseGetMountTail(object oHorse);
 // FILE: x3_inc_horse       FUNCTION: HorseGetMountFailureMessage()
 // This is a companion function to HorseGetCanBeMounted.  If you need a text
 // message that explains why the horse cannot be mounted.
-string HorseGetMountFailureMessage(object oTarget,object oRider=OBJECT_INVALID);
+string HorseGetMountFailureMessage(object oHorse,object oRider=OBJECT_INVALID);
 
 
 // FILE: x3_inc_horse       FUNCTION: HorseAddHorseMenu()
@@ -1050,6 +1051,8 @@ void HORSE_SupportOriginalSpeed(object oRider)
         } // check to see if matches conditions
         eSearch=GetNextEffect(oRider);
     } // cycle through effects
+
+
 } // HORSE_SupportOriginalSpeed()
 
 

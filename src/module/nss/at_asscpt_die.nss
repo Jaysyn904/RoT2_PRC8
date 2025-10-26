@@ -14,7 +14,7 @@ void main()
 {
 
       ExecuteScript("nw_c2_default7", OBJECT_SELF);
-    ExecuteScript("tab_xpscript",OBJECT_SELF);
+    //ExecuteScript("tab_xpscript",OBJECT_SELF);
   location lSource = GetLocation(OBJECT_SELF);
   DelayCommand(1., ExplodeAtLocation(lSource, d12(55)));
 }
