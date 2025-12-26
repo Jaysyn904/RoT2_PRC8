@@ -51,7 +51,7 @@ void ai_CreateDescriptionNUI(object oPC, json jSpell, int nSpell = 0);
 string ai_GetRandomTip()
 {
     int nRoll;
-    if(AI_SERVER) nRoll = Random(26);
+    if(ai_GetIsServer()) nRoll = Random(26);
     else nRoll = Random(46);
     return Get2DAString("ai_messages", "Text", nRoll);
 }
@@ -344,7 +344,7 @@ void ai_CreateAIMainNUI(object oPC)
     int nMonsterAI = (ResManGetAliasFor("ai_default", RESTYPE_NCS) != "");
     int nAssociateAI = (ResManGetAliasFor("ai_a_default", RESTYPE_NCS) != "");
     string sText = " [Single player]";
-    if(AI_SERVER) sText = " [Server]";
+    if(ai_GetIsServer()) sText = " [Server]";
     // ************************************************************************* Width / Height
     // Row 1 ******************************************************************* 500 / 73
     json jRow = JsonArrayInsert(JsonArray(), NuiSpacer());
@@ -352,15 +352,17 @@ void ai_CreateAIMainNUI(object oPC)
     jRow = JsonArrayInsert(jRow, NuiSpacer());
     // Add row to the column.
     json jCol = JsonArrayInsert(JsonArray(), NuiRow(jRow));
-    // Row 2 ******************************************************************* 500 / 101
-    jRow = CreateLabel(JsonArray(), "", "lbl_ai_info", 510.0f, 20.0f, NUI_HALIGN_CENTER);
-    // Add row to the column.
-    jCol = JsonArrayInsert(jCol, NuiRow(jRow));
+    if(!AI_SERVER)
+    {
+        // Row 2 ******************************************************************* 500 / 101
+        jRow = CreateLabel(JsonArray(), "", "lbl_ai_info", 510.0f, 20.0f, NUI_HALIGN_CENTER);
+        // Add row to the column.
+        jCol = JsonArrayInsert(jCol, NuiRow(jRow));
+    }
     // Row 3 ******************************************************************* 500 / 129
-    jRow = CreateButton(JsonArray(), "Plugin Manager", "btn_plugin_manager", 120.0f, 20.0f, -1.0, "btn_plugin_manager_tooltip");
-    if(nAssociateAI) jRow = CreateButtonSelect(jRow, "Associate Widgets", "btn_toggle_assoc_widget", 140.0f, 20.0f, "btn_assoc_widget_tooltip");
-    jRow = CreateButtonSelect(jRow, "Action Ghost Mode", "btn_action_ghost", 160.0f, 20.0f, "btn_action_ghost_tooltip");
-    jRow = CreateButtonSelect(jRow, "Effect Icons", "btn_effect_icon", 100.0f, 20.0f, "btn_effect_icon_tooltip");
+    jRow = CreateButton(JsonArray(), "Plugin Manager", "btn_plugin_manager", 175.0f, 20.0f, -1.0, "btn_plugin_manager_tooltip");
+    jRow = CreateButtonSelect(jRow, "Action Ghost Mode", "btn_action_ghost", 175.0f, 20.0f, "btn_action_ghost_tooltip");
+    jRow = CreateButtonSelect(jRow, "Effect Icons", "btn_effect_icon", 175.0f, 20.0f, "btn_effect_icon_tooltip");
     // Add row to the column.
     jCol = JsonArrayInsert(jCol, NuiRow(jRow));
     // Row 4 ******************************************************************* 500 / 157
@@ -408,7 +410,8 @@ void ai_CreateAIMainNUI(object oPC)
         jGroupRow = CreateTextEditBox(JsonArray(), "sPlaceHolder", "txt_perception_distance", 2, FALSE, 35.0f, 20.0f, "txt_perception_distance_tooltip");
         jGroupRow = CreateLabel(jGroupRow, "meters is the distance a monster can respond to allies.", "lbl_perception_distance", 411.0f, 20.0f, NUI_HALIGN_LEFT, 0, 0.0, "txt_perception_distance_tooltip");
         jGroupCol = JsonArrayInsert(jGroupCol, NuiRow(jGroupRow));
-        jGroupRow = CreateCheckBox(JsonArray(), " Monsters can prebuff before combat starts.", "chbx_buff_monsters", 450.0, 20.0);
+        jGroupRow = CreateCheckBox(JsonArray(), " Monsters buff before combat starts.", "chbx_buff_monsters", 275.0, 20.0, "chbx_buff_monsters_tooltip");
+        jGroupRow = CreateCheckBox(jGroupRow, " Will use all buff spells!", "chbx_full_buff", 210.0, 20.0, "chbx_full_buff_tooltip");
         jGroupCol = JsonArrayInsert(jGroupCol, NuiRow(jGroupRow));
         jGroupRow = CreateCheckBox(JsonArray(), " Monsters can use summons before combat starts.", "chbx_buff_summons", 450.0, 20.0);
         jGroupCol = JsonArrayInsert(jGroupCol, NuiRow(jGroupRow));
@@ -448,11 +451,11 @@ void ai_CreateAIMainNUI(object oPC)
     float fY = JsonGetFloat(JsonObjectGet(jLocations, "y"));
     // Set the Layout of the window.
     json jLayout = NuiCol(jCol);
-    string sName = GetName(oPC);
+    string sName = ai_StripColorCodes(GetName(oPC));
     if(GetStringRight(sName, 1) == "s") sName = sName + "'";
     else sName = sName + "'s";
     int nToken = SetWindow(oPC, jLayout, AI_MAIN_NUI, sName + " PEPS Main Menu",
-                             fX, fY, 534.0f, fHeight, FALSE, FALSE, TRUE, FALSE, TRUE, "0e_nui");
+                             fX, fY, 554.0f, fHeight, FALSE, FALSE, TRUE, FALSE, TRUE, "0e_nui");
     // Save the associate to the nui for use in 0e_nui
     json jData = JsonArray();
     jData = JsonArrayInsert(jData, JsonString(ObjectToString(oPC)));
@@ -464,49 +467,45 @@ void ai_CreateAIMainNUI(object oPC)
     // Row 1 - Version label.
     // Row 2
     int nUsing;
-    // Check the monster AI.
-    string sLocation = ResManGetAliasFor("ai_default", RESTYPE_NCS);
-    if(sLocation != "")
+        if(!AI_SERVER)
     {
-        nUsing = TRUE;
-        string sLocation = ResManGetAliasFor("nw_c2_default1", RESTYPE_NCS);
-        if(sLocation != "OVERRIDE:" && sLocation != "PATCH:peps" && sLocation != "DEVELOPMENT:") nUsing = FALSE;
-        if(nUsing) sText = "Monster AI working";
-        else sText = "Monster AI not working";
+        // Check the monster AI.
+        string sLocation = ResManGetAliasFor("ai_default", RESTYPE_NCS);
+        if(sLocation != "")
+        {
+            nUsing = TRUE;
+            string sLocation = ResManGetAliasFor("nw_c2_default1", RESTYPE_NCS);
+            if(sLocation != "OVERRIDE:" && sLocation != "PATCH:peps" && sLocation != "DEVELOPMENT:") nUsing = FALSE;
+            if(nUsing) sText = "Monster AI working";
+            else sText = "Monster AI not working";
+        }
+        else sText = "Monster AI not loaded";
+        // Check the associate AI.
+        sLocation = ResManGetAliasFor("ai_a_default", RESTYPE_NCS);
+        if(sLocation != "")
+        {
+            nUsing = TRUE;
+            string sLocation = ResManGetAliasFor("nw_ch_ac1", RESTYPE_NCS);
+            if(sLocation != "OVERRIDE:" && sLocation != "PATCH:peps" && sLocation != "DEVELOPMENT:") nUsing = FALSE;
+            if(nUsing) sText += ", Associate AI working";
+            else sText += ", Associate AI not working";
+        }
+        else sText += ", Associate AI not loaded";
+        // Check for PRC.
+        sLocation = ResManGetAliasFor("prc_ai_fam_percp", RESTYPE_NCS);
+        if(sLocation != "") sText += ", PRC loaded.";
+        else
+        {
+            // Check the player AI.
+            sLocation = ResManGetAliasFor("xx_pc_1_hb", RESTYPE_NCS);
+            if(sLocation != "") sText += ", Player AI loaded.";
+            else sText += ", Player AI not loaded.";
+        }
+        NuiSetBind(oPC, nToken, "lbl_ai_info_label", JsonString(sText));
     }
-    else sText = "Monster AI not loaded";
-    // Check the associate AI.
-    sLocation = ResManGetAliasFor("ai_a_default", RESTYPE_NCS);
-    if(sLocation != "")
-    {
-        nUsing = TRUE;
-        string sLocation = ResManGetAliasFor("nw_ch_ac1", RESTYPE_NCS);
-        if(sLocation != "OVERRIDE:" && sLocation != "PATCH:peps" && sLocation != "DEVELOPMENT:") nUsing = FALSE;
-        if(nUsing) sText += ", Associate AI working";
-        else sText += ", Associate AI not working";
-    }
-    else sText += ", Associate AI not loaded";
-    // Check for PRC.
-    sLocation = ResManGetAliasFor("prc_ai_fam_percp", RESTYPE_NCS);
-    if(sLocation != "") sText += ", PRC loaded.";
-    else
-    {
-        // Check the player AI.
-        sLocation = ResManGetAliasFor("xx_pc_1_hb", RESTYPE_NCS);
-        if(sLocation != "") sText += ", Player AI loaded.";
-        else sText += ", Player AI not loaded.";
-    }
-    NuiSetBind(oPC, nToken, "lbl_ai_info_label", JsonString(sText));
     // Row 3
     NuiSetBind(oPC, nToken, "btn_plugin_manager_event", JsonBool(TRUE));
     NuiSetBind(oPC, nToken, "btn_plugin_manager_tooltip", JsonString("  Manages external executable scripts."));
-    if(nAssociateAI)
-    {
-        NuiSetBind(oPC, nToken, "btn_toggle_assoc_widget_event", JsonBool(TRUE));
-        int bWidgetOn = !ai_GetWidgetButton(oPC, BTN_WIDGET_OFF, OBJECT_INVALID, "pc");
-        NuiSetBind(oPC, nToken, "btn_toggle_assoc_widget", JsonBool(bWidgetOn));
-        NuiSetBind(oPC, nToken, "btn_assoc_widget_tooltip", JsonString("  Turns On/Off all associate widgets."));
-    }
     int bActionGhost = ai_GetAIMode(oPC, AI_MODE_ACTION_GHOST);
     NuiSetBind(oPC, nToken, "btn_action_ghost", JsonBool (bActionGhost));
     NuiSetBind(oPC, nToken, "btn_action_ghost_event", JsonBool(TRUE));
@@ -539,9 +538,15 @@ void ai_CreateAIMainNUI(object oPC)
         NuiSetBind(oPC, nToken, "txt_ai_difficulty", JsonString(IntToString(GetLocalInt(oModule, AI_RULE_AI_DIFFICULTY))));
         NuiSetBindWatch(oPC, nToken, "txt_ai_difficulty", TRUE);
         NuiSetBind(oPC, nToken, "txt_ai_difficulty_event", JsonBool(TRUE));
-        NuiSetBind(oPC, nToken, "chbx_buff_monsters_check", JsonBool(GetLocalInt(oModule, AI_RULE_BUFF_MONSTERS)));
+        int bMonsterBuff = GetLocalInt(oModule, AI_RULE_BUFF_MONSTERS);
+        NuiSetBind(oPC, nToken, "chbx_buff_monsters_check", JsonBool(bMonsterBuff));
         NuiSetBindWatch(oPC, nToken, "chbx_buff_monsters_check", TRUE);
         NuiSetBind(oPC, nToken, "chbx_buff_monsters_event", JsonBool(TRUE));
+        NuiSetBind(oPC, nToken, "chbx_buff_monsters_tooltip", JsonString("  Monsters will cast all longer duration buff spells just before combat starts."));
+        NuiSetBind(oPC, nToken, "chbx_full_buff_check", JsonBool(GetLocalInt(oModule, AI_RULE_FULL_BUFF_MONSTERS)));
+        NuiSetBindWatch(oPC, nToken, "chbx_full_buff_check", TRUE);
+        NuiSetBind(oPC, nToken, "chbx_full_buff_event", JsonBool(bMonsterBuff));
+        NuiSetBind(oPC, nToken, "chbx_full_buff_tooltip", JsonString("  Monsters will cast all buff spells just before combat starts! VERY DIFFICULTY!"));
         NuiSetBind(oPC, nToken, "chbx_buff_summons_check", JsonBool(GetLocalInt(oModule, AI_RULE_PRESUMMON)));
         NuiSetBindWatch(oPC, nToken, "chbx_buff_summons_check", TRUE);
         NuiSetBind(oPC, nToken, "chbx_buff_summons_event", JsonBool(TRUE));
@@ -597,6 +602,7 @@ void ai_CreateAIMainNUI(object oPC)
         NuiSetBind(oPC, nToken, "txt_inc_enc_event", JsonBool(TRUE));
         NuiSetBind(oPC, nToken, "txt_inc_hp", JsonString(IntToString(GetLocalInt(oModule, AI_INCREASE_MONSTERS_HP))));
         NuiSetBindWatch(oPC, nToken, "txt_inc_hp", TRUE);
+        NuiSetBind(oPC, nToken, "txt_inc_hp_tooltip", JsonString("  Will increase ALL monsters hitpoints by the%. Upto 500% or 6 times the normal health!"));
         NuiSetBind(oPC, nToken, "txt_inc_hp_event", JsonBool(TRUE));
     }
     if(nMonsterAI || nAssociateAI)
@@ -649,13 +655,14 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
     {
         if(bIsPC)
         {
-            if(bUsingPCAI || !AI_SERVER)
+            bLeft = ai_GetIsServer();
+            if(bUsingPCAI || !bLeft)
             {
                 if(bUsingPCAI)
                 {
                     jRow = CreateButton(jRow, "AI Menu", "btn_ai_menu", 232.0, 20.0, -1.0, "btn_ai_menu_tooltip");
                 }
-                if(!AI_SERVER)
+                if(!bLeft)
                 {
                     jRow = CreateButton(jRow, "Main Menu", "btn_main_menu", 232.0, 20.0, -1.0, "btn_main_menu_tooltip");
                 }
@@ -681,6 +688,29 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
     jRow = CreateButtonSelect(jRow, "Vertical Widget", "btn_vertical_widget", 154.0, 20.0, "btn_vertical_widget_tooltip");
     jCol = JsonArrayInsert(jCol, NuiRow(jRow));
     // Row 3 ******************************************************************* 500 / 129
+    bRight = !ai_GetDMWAccessButton(BTN_ASSOC_WIDGETS_OFF);
+    //bLeft = !ai_GetDMWAccessButton(BTN_CMD_GUARD);
+    if(bRight)// || bLeft)
+    {
+        jRow = JsonArray();
+        if(bRight)
+        {
+            if(bIsPC && bUsingHenchAI)
+            {
+                jRow = CreateButton(jRow, "Associate Widgets", "btn_toggle_assoc_widget", 200.0f, 20.0f, -1.0, "btn_toggle_assoc_widget_tooltip");
+                jRow = CreateCheckBox(jRow, "", "chbx_toggle_assoc_widget", 25.0, 20.0);
+                jCol = JsonArrayInsert(jCol, NuiRow(jRow));
+                fHeight += 28.0;
+            }
+        }
+        jRow = JsonArrayInsert(jRow, NuiSpacer());
+        //if(bLeft)
+        //{
+        //}
+        //jCol = JsonArrayInsert(jCol, NuiRow(jRow));
+        //fHeight += 28.0;
+    }
+    // Row 4 ******************************************************************* 500 / 129
     bRight = !ai_GetDMWAccessButton(BTN_CMD_ACTION);
     bLeft = !ai_GetDMWAccessButton(BTN_CMD_GUARD);
     if(bRight || bLeft)
@@ -700,7 +730,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         jCol = JsonArrayInsert(jCol, NuiRow(jRow));
         fHeight += 28.0;
     }
-    // Row 4 ******************************************************************* 500 / 157
+    // Row 5 ******************************************************************* 500 / 157
     jRow = JsonArray();
     bRight = !ai_GetDMWAccessButton(BTN_CMD_HOLD);
     bLeft = !ai_GetDMWAccessButton(BTN_CMD_ATTACK);
@@ -721,7 +751,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         jCol = JsonArrayInsert(jCol, NuiRow(jRow));
         fHeight += 28.0;
     }
-    // Row 5 ******************************************************************* 500 / 213
+    // Row 6 ******************************************************************* 500 / 213
     bRight = !ai_GetDMWAccessButton(BTN_CMD_FOLLOW);
     bLeft = !ai_GetDMAIAccessButton(BTN_AI_FOLLOW_TARGET);
     if(bRight || bLeft)
@@ -741,7 +771,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         jCol = JsonArrayInsert(jCol, NuiRow(jRow));
         fHeight += 28.0;
     }
-    // Row 6 ******************************************************************* 500 / 185
+    // Row 7 ******************************************************************* 500 / 185
     if(bIsPC)
     {
         bRight = !ai_GetDMWAccessButton(BTN_CMD_SEARCH);
@@ -764,7 +794,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
             fHeight = fHeight + 28.0;
         }
     }
-    // Row 7 ******************************************************************* 500 / 241
+    // Row 8 ******************************************************************* 500 / 241
     bRight = !ai_GetDMWAccessButton(BTN_CMD_AI_SCRIPT);
     bLeft = !ai_GetDMWAccessButton(BTN_CMD_PLACE_TRAP);
     if(bRight || bLeft)
@@ -785,7 +815,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         jCol = JsonArrayInsert(jCol, NuiRow(jRow));
         fHeight = fHeight + 28.0;
     }
-    // Row 8 ******************************************************************* 500 / ---
+    // Row 9 ******************************************************************* 500 / ---
     int bMemorize = ai_GetIsSpellCaster(oAssociate);
     int bSpellbook = ai_GetIsSpellBookRestrictedCaster(oAssociate);
     bRight = !ai_GetDMWAccessButton(BTN_CMD_SPELL_WIDGET);
@@ -821,7 +851,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         jCol = JsonArrayInsert(jCol, NuiRow(jRow));
         fHeight = fHeight + 28.0;
     }
-    // Row 9 ******************************************************************* 500 / 269
+    // Row 10 ******************************************************************* 500 / 269
     bRight = !ai_GetDMWAccessButton(BTN_BUFF_SHORT);
     bLeft = !ai_GetDMWAccessButton(BTN_BUFF_LONG);
     if(bRight || bLeft)
@@ -842,7 +872,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         jCol = JsonArrayInsert(jCol, NuiRow(jRow));
         fHeight = fHeight + 28.0;
     }
-    // Row 10 ******************************************************************* 500 / 297
+    // Row 11 ******************************************************************* 500 / 297
     bRight = !ai_GetDMWAccessButton(BTN_BUFF_ALL);
     bLeft = !ai_GetDMWAccessButton(BTN_BUFF_REST);
     if(bRight || bLeft)
@@ -863,7 +893,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         jCol = JsonArrayInsert(jCol, NuiRow(jRow));
         fHeight = fHeight + 28.0;
     }
-    // Row 11 ******************************************************************* 500 / 325
+    // Row 12 ******************************************************************* 500 / 325
     bRight = !ai_GetDMWAccessButton(BTN_CMD_JUMP_TO);
     bLeft = !ai_GetDMWAccessButton(BTN_CMD_GHOST_MODE);
     if(bRight || bLeft)
@@ -884,7 +914,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         jCol = JsonArrayInsert(jCol, NuiRow(jRow));
         fHeight = fHeight + 28.0;
     }
-    // Row 12 ****************************************************************** 500 / 353
+    // Row 13 ****************************************************************** 500 / 353
     bRight = !ai_GetDMWAccessButton(BTN_CMD_CAMERA);
     bLeft = !ai_GetDMWAccessButton(BTN_CMD_INVENTORY);
     if(bRight || bLeft)
@@ -905,7 +935,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         jCol = JsonArrayInsert(jCol, NuiRow(jRow));
         fHeight = fHeight + 28.0;
     }
-    // Row 13 ******************************************************************* 500 / ---
+    // Row 14 ******************************************************************* 500 / ---
     int bFamiliar = GetHasFeat(FEAT_SUMMON_FAMILIAR, oAssociate, TRUE);
     if(!ai_GetDMWAccessButton(BTN_CMD_FAMILIAR) && bFamiliar)
     {
@@ -916,7 +946,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         // Add row to the column.
         jCol = JsonArrayInsert(jCol, NuiRow(jRow));
         fHeight = fHeight + 28.0;
-        // Row 14 ******************************************************************* 500 / ---
+        // Row 15 ******************************************************************* 500 / ---
         jRow = JsonArray();
         jRow = CreateCombo(jRow, ai_CreateCompanionJson(oPC, "hen_familiar"), "cmb_familiar", 200.0, 20.0);
         jRow = CreateCheckBox(jRow, "", "chbx_familiar", 25.0, 20.0);
@@ -926,7 +956,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         jCol = JsonArrayInsert(jCol, NuiRow(jRow));
         fHeight = fHeight + 28.0;
     }
-    // Row 15 ******************************************************************* 500 / ---
+    // Row 16 ******************************************************************* 500 / ---
     int bCompanion = GetHasFeat(FEAT_ANIMAL_COMPANION, oAssociate, TRUE);
     if(!ai_GetDMWAccessButton(BTN_CMD_COMPANION) && bCompanion)
     {
@@ -937,7 +967,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         // Add row to the column.
         jCol = JsonArrayInsert(jCol, NuiRow(jRow));
         fHeight = fHeight + 28.0;
-        // Row 16 ******************************************************************* 500 / ---
+        // Row 17 ******************************************************************* 500 / ---
         jRow = JsonArray();
         jRow = CreateCombo(jRow, ai_CreateCompanionJson(oPC, "hen_companion"), "cmb_companion", 200.0, 20.0);
         jRow = CreateCheckBox(jRow, "", "chbx_companion", 25.0, 20.0);
@@ -947,7 +977,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         jCol = JsonArrayInsert(jCol, NuiRow(jRow));
         fHeight = fHeight + 28.0;
     }
-    // Row 17+ ****************************************************************** 500 / ---
+    // Row 18+ ****************************************************************** 500 / ---
     string sAssociateType = ai_GetAssociateType(oPC, oAssociate);
     json jPCPlugins;
     if(bIsPC)
@@ -986,7 +1016,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
             jPlugin = JsonArrayGet(jPCPlugins, ++nIndex);
         }
     }
-    // Row 18 ****************************************************************** 500 / ---
+    // Row 19+ ****************************************************************** 500 / ---
     jRow = JsonArray();
     jRow = JsonArrayInsert(jRow, NuiSpacer());
     jRow = CreateLabel(jRow, "", "lbl_info_1", 475.0, 20.0, NUI_HALIGN_CENTER);
@@ -1005,7 +1035,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
     }
     // Set the Layout of the window.
     json jLayout = NuiCol(jCol);
-    string sName = GetName(oAssociate);
+    string sName = ai_StripColorCodes(GetName(oAssociate));
     if(GetStringRight(sName, 1) == "s") sName = sName + "'";
     else sName = sName + "'s";
     int nToken = SetWindow(oPC, jLayout, sAssociateType + AI_COMMAND_NUI, sName + " Command Menu",
@@ -1033,6 +1063,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
     int bInventory = ai_GetWidgetButton(oPC, BTN_CMD_INVENTORY, oAssociate, sAssociateType);
     int bBtnFamiliar = ai_GetWidgetButton(oPC, BTN_CMD_FAMILIAR, oAssociate, sAssociateType);
     int bBtnCompanion = ai_GetWidgetButton(oPC, BTN_CMD_COMPANION, oAssociate, sAssociateType);
+    int bAssocWidgetOff = ai_GetWidgetButton(oPC, BTN_ASSOC_WIDGETS_OFF, oAssociate, sAssociateType);
     int bVertical = ai_GetWidgetButton(oPC, BTN_WIDGET_VERTICAL, oAssociate, sAssociateType);
     // Save the associate to the nui for use in 0e_nui
     json jData = JsonArray();
@@ -1056,7 +1087,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
             NuiSetBind(oPC, nToken, "btn_copy_settings_event", JsonBool (TRUE));
             sText = "  Copy AI and command settings for one creature to others.";
             NuiSetBind(oPC, nToken, "btn_copy_settings_tooltip", JsonString(sText));
-            if(!AI_SERVER)
+            if(!ai_GetIsServer())
             {
                 NuiSetBind(oPC, nToken, "btn_main_menu_event", JsonBool(TRUE));
                 NuiSetBind(oPC, nToken, "btn_main_menu_tooltip", JsonString("  Module Options"));
@@ -1102,6 +1133,17 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
     NuiSetBind(oPC, nToken, "btn_vertical_widget_tooltip", JsonString(
                             "  " + sName + " widget will display vertically"));
     // Row 3
+    if(bIsPC && bUsingHenchAI)
+    {
+        NuiSetBind(oPC, nToken, "btn_toggle_assoc_widget_event", JsonBool(TRUE));
+        if(ai_GetWidgetButton(oPC, BTN_WIDGET_OFF, oPC, "pc")) sText = "  Associate Widgets [Off]";
+        else sText = "  Associate Widgets [On]";
+        NuiSetBind(oPC, nToken, "btn_toggle_assoc_widget_tooltip", JsonString(sText));
+        NuiSetBind(oPC, nToken, "chbx_toggle_assoc_widget_check", JsonBool (bAssocWidgetOff));
+        NuiSetBindWatch (oPC, nToken, "chbx_toggle_assoc_widget_check", TRUE);
+        NuiSetBind(oPC, nToken, "chbx_toggle_assoc_widget_event", JsonBool(TRUE));
+    }
+    // Row 4
     NuiSetBind(oPC, nToken, "chbx_cmd_action_check", JsonBool (bCmdAction));
     NuiSetBindWatch(oPC, nToken, "chbx_cmd_action_check", TRUE);
     NuiSetBind(oPC, nToken, "chbx_cmd_action_event", JsonBool(TRUE));
@@ -1110,7 +1152,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
     NuiSetBindWatch (oPC, nToken, "chbx_cmd_guard_check", TRUE);
     NuiSetBind(oPC, nToken, "chbx_cmd_guard_event", JsonBool(TRUE));
     NuiSetBind(oPC, nToken, "btn_cmd_guard_event", JsonBool (TRUE));
-    // Row 4
+    // Row 5
     NuiSetBind(oPC, nToken, "chbx_cmd_hold_check", JsonBool (bCmdHold));
     NuiSetBindWatch (oPC, nToken, "chbx_cmd_hold_check", TRUE);
     NuiSetBind(oPC, nToken, "chbx_cmd_hold_event", JsonBool(TRUE));
@@ -1119,7 +1161,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
     NuiSetBindWatch (oPC, nToken, "chbx_cmd_attack_check", TRUE);
     NuiSetBind(oPC, nToken, "chbx_cmd_attack_event", JsonBool(TRUE));
     NuiSetBind(oPC, nToken, "btn_cmd_attack_event", JsonBool (TRUE));
-    // Row 5
+    // Row 6
     NuiSetBind(oPC, nToken, "chbx_cmd_follow_check", JsonBool (bCmdFollow));
     NuiSetBindWatch (oPC, nToken, "chbx_cmd_follow_check", TRUE);
     NuiSetBind(oPC, nToken, "chbx_cmd_follow_event", JsonBool(TRUE));
@@ -1128,7 +1170,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
     NuiSetBindWatch (oPC, nToken, "chbx_follow_target_check", TRUE);
     NuiSetBind(oPC, nToken, "chbx_follow_target_event", JsonBool(TRUE));
     NuiSetBind(oPC, nToken, "btn_follow_target_event", JsonBool (TRUE));
-    // Row 6
+    // Row 7
     if(bIsPC)
     {
         NuiSetBind(oPC, nToken, "chbx_cmd_search_check", JsonBool (bCmdSearch));
@@ -1181,7 +1223,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         else sTarget = GetName(oPC);
     }
     NuiSetBind(oPC, nToken, "btn_follow_target_tooltip", JsonString("  " + GetName(oAssociate) + " following " + sTarget + " [" + sRange + " meters]"));
-    // Row 7
+    // Row 8
     NuiSetBind(oPC, nToken, "chbx_cmd_ai_script_check", JsonBool (bCmdAIScript));
     NuiSetBindWatch (oPC, nToken, "chbx_cmd_ai_script_check", TRUE);
     NuiSetBind(oPC, nToken, "chbx_cmd_ai_script_event", JsonBool(TRUE));
@@ -1214,7 +1256,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         NuiSetBind(oPC, nToken, "btn_cmd_place_trap_tooltip", JsonString (
                    "  Place a trap at the location selected"));
     }
-    // Row 8
+    // Row 9
     NuiSetBind(oPC, nToken, "btn_quick_widget_event", JsonBool(TRUE));
     NuiSetBind (oPC, nToken, "btn_quick_widget_tooltip", JsonString(
                "  Add/Remove abilities and spells from creatures widget"));
@@ -1233,26 +1275,29 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         NuiSetBind (oPC, nToken, "btn_spell_known_tooltip", JsonString(
                    "  Change known spell list."));
     }
-    // Row 9
+    // Row 10
     NuiSetBind(oPC, nToken, "chbx_buff_short_check", JsonBool (bBuffShort));
     NuiSetBindWatch (oPC, nToken, "chbx_buff_short_check", TRUE);
     NuiSetBind(oPC, nToken, "chbx_buff_short_event", JsonBool(TRUE));
     NuiSetBind(oPC, nToken, "btn_buff_short_event", JsonBool (TRUE));
+    float fDelay = GetLocalFloat(oAssociate, AI_DELAY_BUFF_CASTING);
+    if(fDelay < 0.1) fDelay = 0.1;
+    string sDelay = FloatToString(fDelay, 0, 1);
     NuiSetBind (oPC, nToken, "btn_buff_short_tooltip", JsonString (
-               "  Buff the party with short duration spells"));
+               "  Buff the party with short duration spells. Cast speed [" + sDelay + "]"));
     NuiSetBind(oPC, nToken, "chbx_buff_long_check", JsonBool (bBuffLong));
     NuiSetBindWatch (oPC, nToken, "chbx_buff_long_check", TRUE);
     NuiSetBind(oPC, nToken, "chbx_buff_long_event", JsonBool(TRUE));
     NuiSetBind(oPC, nToken, "btn_buff_long_event", JsonBool (TRUE));
     NuiSetBind(oPC, nToken, "btn_buff_long_tooltip", JsonString (
-               "  Buff the party with long duration spells"));
-    // Row 10
+               "  Buff the party with long duration spells. Cast speed [" + sDelay + "]"));
+    // Row 11
     NuiSetBind(oPC, nToken, "chbx_buff_all_check", JsonBool (bBuffAll));
     NuiSetBindWatch (oPC, nToken, "chbx_buff_all_check", TRUE);
     NuiSetBind(oPC, nToken, "chbx_buff_all_event", JsonBool(TRUE));
     NuiSetBind(oPC, nToken, "btn_buff_all_event", JsonBool (TRUE));
     NuiSetBind(oPC, nToken, "btn_buff_all_tooltip", JsonString (
-               "  Buff the party with all our defensive spells"));
+               "  Buff the party with all spells. Cast speed [" + sDelay + "]"));
     if(!bIsPC && ResManGetAliasFor("prc_ai_fam_percp", RESTYPE_NCS) == "")
     {
         NuiSetBind(oPC, nToken, "chbx_buff_rest_check", JsonBool (bBuffRest));
@@ -1263,7 +1308,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         else sText = "  [Off] Turn buffing after resting on";
         NuiSetBind (oPC, nToken, "btn_buff_rest_tooltip", JsonString (sText));
     }
-    // Row 11
+    // Row 12
     NuiSetBind(oPC, nToken, "chbx_jump_to_check", JsonBool(bJumpTo));
     NuiSetBindWatch (oPC, nToken, "chbx_jump_to_check", TRUE);
     NuiSetBind(oPC, nToken, "chbx_jump_to_event", JsonBool(TRUE));
@@ -1283,7 +1328,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
     if(ai_GetAIMode(oAssociate, AI_MODE_GHOST)) sText = "Off";
     NuiSetBind(oPC, nToken, "btn_ghost_mode_tooltip", JsonString (
                "  Turn " + sText + " clipping through creatures for " + GetName(oAssociate)));
-    // Row 12
+    // Row 13
     NuiSetBind(oPC, nToken, "chbx_camera_check", JsonBool (bCamera));
     NuiSetBindWatch (oPC, nToken, "chbx_camera_check", TRUE);
     NuiSetBind(oPC, nToken, "chbx_camera_event", JsonBool(TRUE));
@@ -1296,7 +1341,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
     NuiSetBind(oPC, nToken, "btn_inventory_event", JsonBool (TRUE));
     NuiSetBind(oPC, nToken, "btn_inventory_tooltip", JsonString (
                "  Open " + sName + " inventory"));
-    // Row 13 & 14
+    // Row 14 & 15
     if(bFamiliar)
     {
         NuiSetBind(oPC, nToken, "chbx_familiar_check", JsonBool(bBtnFamiliar));
@@ -1322,7 +1367,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
             NuiSetBind(oPC, nToken, "lbl_familiar_name_label", JsonString("Familiar name"));
         }
     }
-    // Row 15 & 16
+    // Row 16 & 17
     if(bCompanion)
     {
         NuiSetBind(oPC, nToken, "chbx_companion_check", JsonBool(bBtnCompanion));
@@ -1350,7 +1395,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
     }
     if(bIsPC)
     {
-        // Row 17+
+        // Row 18+
         int nIndex, bWidget;
         string sButton, sText;
         json jPlugin = JsonArrayGet(jPCPlugins, nIndex);
@@ -1371,7 +1416,7 @@ void ai_CreateAssociateCommandNUI(object oPC, object oAssociate)
         }
         NuiSetBind(oPC, nToken, "chbx_plugin_tooltip", JsonString("  Adds the plugin to your widget."));
     }
-    // Row 18
+    // Row 19+
     sText = ai_GetRandomTip();
     NuiSetBind(oPC, nToken, "lbl_info_1_label", JsonString(sText));
 }
@@ -1393,7 +1438,8 @@ void ai_CreateAssociateAINUI(object oPC, object oAssociate)
     if(bIsPC)
     {
         bRight = GetLocalInt(GetModule(), sDMWidgetAccessVarname) != 7340028;
-        if(!AI_SERVER || bRight)
+        bLeft = ai_GetIsServer();
+        if(!bLeft || bRight)
         {
             // If all the Command buttons are blocked then don't load the menu.
             if(bRight)
@@ -1402,10 +1448,10 @@ void ai_CreateAssociateAINUI(object oPC, object oAssociate)
                 jRow = CreateLabel(jRow, "", "blank_label_2", 25.0, 20.0);
             }
             jRow = JsonArrayInsert(jRow, NuiSpacer());
-            if(!AI_SERVER)
+            if(!bLeft)
             {
-                CreateButton(jRow, "Main Menu", "btn_main_menu", 200.0, 20.0, -1.0, "btn_main_menu_tooltip");
-                CreateLabel(jRow, "", "blank_label_2", 25.0, 20.0);
+                jRow = CreateButton(jRow, "Main Menu", "btn_main_menu", 200.0, 20.0, -1.0, "btn_main_menu_tooltip");
+                jRow = CreateLabel(jRow, "", "blank_label_2", 25.0, 20.0);
             }
             jCol = JsonArrayInsert(jCol, NuiRow(jRow));
             fHeight += 28.0;
@@ -1431,7 +1477,7 @@ void ai_CreateAssociateAINUI(object oPC, object oAssociate)
         fHeight += 28.0;
     }
     // Row 3 ******************************************************************* 500 / 101
-    bRight = !ai_GetDMAIAccessButton(BTN_AI_FOR_PC);
+    bRight = TRUE;//!ai_GetDMAIAccessButton(BTN_AI_FOR_PC);
     bLeft = !ai_GetDMAIAccessButton(BTN_AI_REDUCE_SPEECH);
     if(bRight || bLeft)
     {
@@ -1724,7 +1770,7 @@ void ai_CreateAssociateAINUI(object oPC, object oAssociate)
     }
     // Set the Layout of the window.
     json jLayout = NuiCol(jCol);
-    string sText, sName = GetName(oAssociate);
+    string sText, sName = ai_StripColorCodes(GetName(oAssociate));
     if(GetStringRight(sName, 1) == "s") sName = sName + "'";
     else sName = sName + "'s";
     int nToken = SetWindow(oPC, jLayout, sAssociateType + AI_NUI, sName + " AI Menu",
@@ -1767,7 +1813,7 @@ void ai_CreateAssociateAINUI(object oPC, object oAssociate)
     if(bIsPC)
     {
         bRight = GetLocalInt(GetModule(), sDMWidgetAccessVarname) != 7340028;
-        if(!AI_SERVER || bRight)
+        if(!ai_GetIsServer() || bRight)
         {
             // If all the Command buttons are blocked then don't load the menu.
             if(bRight)
@@ -1775,7 +1821,7 @@ void ai_CreateAssociateAINUI(object oPC, object oAssociate)
                 NuiSetBind(oPC, nToken, "btn_command_menu_event", JsonBool(TRUE));
                 NuiSetBind(oPC, nToken, "btn_command_menu_tooltip", JsonString("  " + sName + " Command options"));
             }
-            if(!AI_SERVER)
+            if(!ai_GetIsServer())
             {
                 NuiSetBind(oPC, nToken, "btn_main_menu_event", JsonBool(TRUE));
                 NuiSetBind(oPC, nToken, "btn_main_menu_tooltip", JsonString("  Module Options"));
@@ -1793,7 +1839,7 @@ void ai_CreateAssociateAINUI(object oPC, object oAssociate)
     NuiSetBind(oPC, nToken, "btn_loot_filter", JsonInt(TRUE));
     // Row 3
     // Only activate ai on/off if this is for the pc.
-    if(bIsPC && ResManGetAliasFor("prc_ai_fam_percp", RESTYPE_NCS) == "")
+    if(bIsPC && TRUE)//ResManGetAliasFor("prc_ai_fam_percp", RESTYPE_NCS) == "")
     {
         NuiSetBind(oPC, nToken, "chbx_ai_check", JsonBool(bAI));
         NuiSetBindWatch (oPC, nToken, "chbx_ai_check", TRUE);
@@ -2025,11 +2071,30 @@ void ai_SetWidgetBinds(object oPC, object oAssociate, string sAssociateType, int
     // Set event watches for save window location.
     NuiSetBindWatch(oPC, nToken, "window_geometry", TRUE);
     // Set the buttons to show events.
-    NuiSetBind(oPC, nToken, "btn_open_main_image", JsonString(GetPortraitResRef(oAssociate) + "s"));
+    string sPortrait = GetPortraitResRef(oAssociate);
+    string sSize;
+    if(ResManGetAliasFor(sPortrait + "s", RESTYPE_TGA) != "") sSize = "s";
+    else if(ResManGetAliasFor(sPortrait + "m", RESTYPE_TGA) != "") sSize = "m";
+    else if(ResManGetAliasFor(sPortrait + "l", RESTYPE_TGA)!= "") sSize = "l";
+    else if(ResManGetAliasFor(sPortrait + "h", RESTYPE_TGA)!= "") sSize = "h";
+    else sSize = "m";
+    NuiSetBind(oPC, nToken, "btn_open_main_image", JsonString(sPortrait + sSize));
     NuiSetBind(oPC, nToken, "btn_open_main_event", JsonBool(TRUE));
     NuiSetBind(oPC, nToken, "btn_open_main_tooltip", JsonString("  " + sName + " widget menu"));
+    if(ai_GetWidgetButton(oPC, BTN_ASSOC_WIDGETS_OFF, oAssociate, sAssociateType))
+    {
+        NuiSetBind(oPC, nToken, "btn_toggle_assoc_widget_event", JsonBool(TRUE));
+        if(ai_GetWidgetButton(oPC, BTN_WIDGET_OFF, oPC, "pc")) sText = "  Associate Widgets [Off]";
+        else sText = "  Associate Widgets [On]";
+        NuiSetBind(oPC, nToken, "btn_toggle_assoc_widget_tooltip", JsonString(sText));
+    }
     if(bIsPC) sText = "  All associates";
     else sText = "  " + GetName(oAssociate);
+    if(ai_GetWidgetButton(oPC, BTN_CMD_CAMERA, oAssociate, sAssociateType))
+    {
+        NuiSetBind(oPC, nToken, "btn_camera_event", JsonBool(TRUE));
+        NuiSetBind(oPC, nToken, "btn_camera_tooltip", JsonString("  Toggle camera view for " + sName));
+    }
     if(ai_GetWidgetButton(oPC, BTN_CMD_ACTION, oAssociate, sAssociateType))
     {
         NuiSetBind(oPC, nToken, "btn_cmd_action_event", JsonBool(TRUE));
@@ -2168,17 +2233,29 @@ void ai_SetWidgetBinds(object oPC, object oAssociate, string sAssociateType, int
     if(ai_GetWidgetButton(oPC, BTN_BUFF_SHORT, oAssociate, sAssociateType))
     {
         NuiSetBind(oPC, nToken, "btn_buff_short_event", JsonBool(TRUE));
-        NuiSetBind(oPC, nToken, "btn_buff_short_tooltip", JsonString("  Buff the party with short duration spells"));
+        float fDelay = GetLocalFloat(oAssociate, AI_DELAY_BUFF_CASTING);
+        if(fDelay < 0.1) fDelay = 0.1;
+        string sDelay = FloatToString(fDelay, 0, 1);
+        NuiSetBind (oPC, nToken, "btn_buff_short_tooltip", JsonString(
+               "  Buff the party with short duration spells. Cast speed [" + sDelay + "]"));
     }
     if(ai_GetWidgetButton(oPC, BTN_BUFF_LONG, oAssociate, sAssociateType))
     {
         NuiSetBind(oPC, nToken, "btn_buff_long_event", JsonBool(TRUE));
-        NuiSetBind(oPC, nToken, "btn_buff_long_tooltip", JsonString("  Buff the party with long duration spells"));
+        float fDelay = GetLocalFloat(oAssociate, AI_DELAY_BUFF_CASTING);
+        if(fDelay < 0.1) fDelay = 0.1;
+        string sDelay = FloatToString(fDelay, 0, 1);
+        NuiSetBind (oPC, nToken, "btn_buff_long_tooltip", JsonString(
+               "  Buff the party with long duration spells. Cast speed [" + sDelay + "]"));
     }
     if(ai_GetWidgetButton(oPC, BTN_BUFF_ALL, oAssociate, sAssociateType))
     {
         NuiSetBind(oPC, nToken, "btn_buff_all_event", JsonBool(TRUE));
-        NuiSetBind(oPC, nToken, "btn_buff_all_tooltip", JsonString("  Buff the party with all our defensive spells"));
+        float fDelay = GetLocalFloat(oAssociate, AI_DELAY_BUFF_CASTING);
+        if(fDelay < 0.1) fDelay = 0.1;
+        string sDelay = FloatToString(fDelay, 0, 1);
+        NuiSetBind (oPC, nToken, "btn_buff_all_tooltip", JsonString(
+               "  Buff the party with all spells. Cast speed [" + sDelay + "]"));
     }
     if(ai_GetWidgetButton(oPC, BTN_CMD_JUMP_TO, oAssociate, sAssociateType))
     {
@@ -2195,11 +2272,6 @@ void ai_SetWidgetBinds(object oPC, object oAssociate, string sAssociateType, int
         if(ai_GetAIMode(oAssociate, AI_MODE_GHOST)) sText = "Off";
         NuiSetBind(oPC, nToken, "btn_ghost_mode_tooltip", JsonString (
                    "  Turn " + sText + " clipping through creatures for " + GetName(oAssociate)));
-    }
-    if(ai_GetWidgetButton(oPC, BTN_CMD_CAMERA, oAssociate, sAssociateType))
-    {
-        NuiSetBind(oPC, nToken, "btn_camera_event", JsonBool(TRUE));
-        NuiSetBind(oPC, nToken, "btn_camera_tooltip", JsonString("  Toggle camera view for " + sName));
     }
     if(ai_GetWidgetButton(oPC, BTN_CMD_INVENTORY, oAssociate, sAssociateType))
     {
@@ -2446,7 +2518,7 @@ void ai_SetWidgetBinds(object oPC, object oAssociate, string sAssociateType, int
         object oItem;
         if(JsonGetType(jWidget) != JSON_TYPE_NULL)
         {
-            int nLevel, nSpell, nIndex, nClass, nMetaMagic, nDomain, nSubSpell, nFeat, nSAIndex;
+            int nLevel, nSpell, nIndex, nClass, nMetaMagic, nDomain, nSubSpell, nFeat, nSAIndex, nUses;
             string sSpellIcon, sMetaMagicText, sSubSpell, sClass, sIndex;
             while(nIndex < 10)
             {
@@ -2491,9 +2563,10 @@ void ai_SetWidgetBinds(object oPC, object oAssociate, string sAssociateType, int
                         if(nUses)
                         {
                             NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_event", JsonBool(TRUE));
-                            if(nUses == 999) sText = "Unlimited";
+                            if(nUses == 999) sText = "";
                             else sText = IntToString(nUses);
-                            NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_tooltip", JsonString("  " + sName + " (" + sBaseName + " / " + sText + ")"));
+                            NuiSetBind(oPC, nToken, "uses_" + sIndex + "_text", JsonString(sText));
+                            NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_tooltip", JsonString("  " + sName + " (" + sBaseName + ")"));
                         }
                         else NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_event", JsonBool(FALSE));
                     }
@@ -2516,8 +2589,10 @@ void ai_SetWidgetBinds(object oPC, object oAssociate, string sAssociateType, int
                             }
                             NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_event", JsonBool(TRUE));
                             NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_image", JsonString(sSpellIcon));
-                            if(GetHasFeat(nFeat, oAssociate))
+                            nUses = GetHasFeat(nFeat, oAssociate);
+                            if(nUses > 0)
                             {
+                                NuiSetBind(oPC, nToken, "uses_" + sIndex + "_text", JsonString(IntToString(nUses)));
                                 NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_tooltip", JsonString("  " + sName));
                             }
                             else NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_event", JsonBool(FALSE));
@@ -2535,18 +2610,27 @@ void ai_SetWidgetBinds(object oPC, object oAssociate, string sAssociateType, int
                             sMetaMagicText = ai_GetSpellIconAttributes(oAssociate, nMetaMagic, nDomain);
                             NuiSetBind(oPC, nToken, "metamagic_" + sIndex + "_text", JsonString(sMetaMagicText));
                             nSAIndex = JsonGetInt(JsonArrayGet(jSpell, 6));
-                            if(nClass == 255 && GetSpellAbilityReady(oAssociate, nSAIndex))
+                            if(nClass == 255)
                             {
-                                sName = GetStringByStrRef(StringToInt(Get2DAString("spells", "Name", nSpell)));
-                                NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_tooltip", JsonString("  " + sName + " (Special Ability / " + IntToString(nLevel) + ")"));
+                                if(GetSpellAbilityReady(oAssociate, nSAIndex))
+                                {
+                                    sName = GetStringByStrRef(StringToInt(Get2DAString("spells", "Name", nSpell)));
+                                    NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_tooltip", JsonString("  " + sName + " (Special Ability / " + IntToString(nLevel) + ")"));
+                                }
+                                else NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_event", JsonBool(FALSE));
                             }
-                            else if(GetSpellUsesLeft(oAssociate, nClass, nSpell, nMetaMagic, nDomain))
+                            else
                             {
-                                sName = GetStringByStrRef(StringToInt(Get2DAString("spells", "Name", nSpell)));
-                                sClass = GetStringByStrRef(StringToInt(Get2DAString("classes", "Name", nClass)));
-                                NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_tooltip", JsonString("  " + sName + " (" + sClass + " / " + IntToString(nLevel) + ")"));
+                                nUses = GetSpellUsesLeft(oAssociate, nClass, nSpell, nMetaMagic, nDomain);
+                                if(nUses > 0)
+                                {
+                                    NuiSetBind(oPC, nToken, "uses_" + sIndex + "_text", JsonString(IntToString(nUses)));
+                                    sName = GetStringByStrRef(StringToInt(Get2DAString("spells", "Name", nSpell)));
+                                    sClass = GetStringByStrRef(StringToInt(Get2DAString("classes", "Name", nClass)));
+                                    NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_tooltip", JsonString("  " + sName + " (" + sClass + " / " + IntToString(nLevel) + ")"));
+                                }
+                                else NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_event", JsonBool(FALSE));
                             }
-                            else NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_event", JsonBool(FALSE));
                         }
                     }
                 }
@@ -2599,9 +2683,10 @@ void ai_SetWidgetBinds(object oPC, object oAssociate, string sAssociateType, int
                             if(nUses)
                             {
                                 NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_event", JsonBool(TRUE));
-                                if(nUses == 999) sText = "Unlimited";
+                                if(nUses == 999) sText = "";
                                 else sText = IntToString(nUses);
-                                NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_tooltip", JsonString("  " + sName + " (" + sBaseName + " / " + sText + ")"));
+                                NuiSetBind(oPC, nToken, "uses_" + sIndex + "_text", JsonString(sText));
+                                NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_tooltip", JsonString("  " + sName + " (" + sBaseName + ")"));
                             }
                             else NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_event", JsonBool(FALSE));
                         }
@@ -2623,8 +2708,10 @@ void ai_SetWidgetBinds(object oPC, object oAssociate, string sAssociateType, int
                         }
                         NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_event", JsonBool(TRUE));
                         NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_image", JsonString(sSpellIcon));
-                        if(GetHasFeat(nFeat, oAssociate))
+                        nUses = GetHasFeat(nFeat, oAssociate);
+                        if(nUses > 0)
                         {
+                            NuiSetBind(oPC, nToken, "uses_" + sIndex + "_text", JsonString(IntToString(nUses)));
                             NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_tooltip", JsonString("  " + sName));
                         }
                         else NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_event", JsonBool(FALSE));
@@ -2653,14 +2740,20 @@ void ai_SetWidgetBinds(object oPC, object oAssociate, string sAssociateType, int
                                 sName = GetStringByStrRef(StringToInt(Get2DAString("spells", "Name", nSpell)));
                                 NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_tooltip", JsonString("  " + sName + " (Special Ability / " + IntToString(nLevel) + ")"));
                             }
+                            else NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_event", JsonBool(FALSE));
                         }
-                        else if(GetSpellUsesLeft(oAssociate, nClass, nSpell, nMetaMagic, nDomain))
+                        else
                         {
-                            sName = GetStringByStrRef(StringToInt(Get2DAString("spells", "Name", nSpell)));
-                            sClass = GetStringByStrRef(StringToInt(Get2DAString("classes", "Name", nClass)));
-                            NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_tooltip", JsonString("  " + sName + " (" + sClass + " / " + IntToString(nLevel) + ")"));
+                            nUses = GetSpellUsesLeft(oAssociate, nClass, nSpell, nMetaMagic, nDomain);
+                            if(nUses > 0)
+                            {
+                                NuiSetBind(oPC, nToken, "uses_" + sIndex + "_text", JsonString(IntToString(nUses)));
+                                sName = GetStringByStrRef(StringToInt(Get2DAString("spells", "Name", nSpell)));
+                                sClass = GetStringByStrRef(StringToInt(Get2DAString("classes", "Name", nClass)));
+                                NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_tooltip", JsonString("  " + sName + " (" + sClass + " / " + IntToString(nLevel) + ")"));
+                            }
+                            else NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_event", JsonBool(FALSE));
                         }
-                        else NuiSetBind(oPC, nToken, "btn_widget_" + sIndex + "_event", JsonBool(FALSE));
                     }
                 }
                 else break;
@@ -2687,8 +2780,30 @@ void ai_CreateWidgetNUI(object oPC, object oAssociate)
     jButton = NuiHeight(jButton, 35.0);
     jButton = NuiMargin(jButton, 0.0);
     jButton = NuiTooltip(jButton, NuiBind ("btn_open_main_tooltip"));
-    jButton = NuiImageRegion(jButton, NuiRect(0.0, 0.0, 32.0, 35.0));
+    string sPortrait = GetPortraitResRef(oAssociate);
+    if(ResManGetAliasFor(sPortrait + "s", RESTYPE_TGA) != "")
+            jButton = NuiImageRegion(jButton, NuiRect(0.0, 0.0, 32.0, 50.0));
+    else if(ResManGetAliasFor(sPortrait + "m", RESTYPE_TGA) != "")
+            jButton = NuiImageRegion(jButton, NuiRect(0.0, 0.0, 64.0, 100.0));
+    else if(ResManGetAliasFor(sPortrait + "l", RESTYPE_TGA)!= "")
+            jButton = NuiImageRegion(jButton, NuiRect(0.0, 0.0, 128.0, 200.0));
+    else if(ResManGetAliasFor(sPortrait + "h", RESTYPE_TGA)!= "")
+            jButton = NuiImageRegion(jButton, NuiRect(0.0, 0.0, 256.0, 400.0));
+    else jButton = NuiImageRegion(jButton, NuiRect(0.0, 0.0, 64.0, 100.0));
+    jButton = NuiAspect(jButton, 1.0);
+    //jButton = NuiImageRegion(jButton, NuiRect(0.0, 0.0, 32.0, 35.0));
+    //jButton = NuiImage(jButton, JsonInt(NUI_ASPECT_FIT100), JsonInt(NUI_HALIGN_CENTER), JsonInt(NUI_VALIGN_TOP));
     json jRow = JsonArrayInsert(JsonArray(), jButton);
+    if(ai_GetWidgetButton(oPC, BTN_ASSOC_WIDGETS_OFF, oAssociate, sAssociateType))
+    {
+        jRow = CreateButtonImage(jRow, "ir_invite", "btn_toggle_assoc_widget", 35.0f, 35.0f, 0.0, "btn_toggle_assoc_widget_tooltip");
+        fButtons += 1.0;
+    }
+    if(ai_GetWidgetButton(oPC, BTN_CMD_CAMERA, oAssociate, sAssociateType))
+    {
+        jRow = CreateButtonImage(jRow, "ir_examine", "btn_camera", 35.0f, 35.0f, 0.0, "btn_camera_tooltip");
+        fButtons += 1.0;
+    }
     if(ai_GetWidgetButton(oPC, BTN_CMD_ACTION, oAssociate, sAssociateType))
     {
         jRow = CreateButtonImage(jRow, "ir_action", "btn_cmd_action", 35.0f, 35.0f, 0.0, "btn_cmd_action_tooltip");
@@ -2770,11 +2885,6 @@ void ai_CreateWidgetNUI(object oPC, object oAssociate)
     if(ai_GetWidgetButton(oPC, BTN_CMD_GHOST_MODE, oAssociate, sAssociateType))
     {
         jRow = CreateButtonImage(jRow, "dm_limbo", "btn_ghost_mode", 35.0f, 35.0f, 0.0, "btn_ghost_mode_tooltip");
-        fButtons += 1.0;
-    }
-    if(ai_GetWidgetButton(oPC, BTN_CMD_CAMERA, oAssociate, sAssociateType))
-    {
-        jRow = CreateButtonImage(jRow, "ir_examine", "btn_camera", 35.0f, 35.0f, 0.0, "btn_camera_tooltip");
         fButtons += 1.0;
     }
     if(ai_GetWidgetButton(oPC, BTN_CMD_INVENTORY, oAssociate, sAssociateType))
@@ -2973,7 +3083,7 @@ void ai_CreateWidgetNUI(object oPC, object oAssociate)
             fQuickWidgetColumns += 1.0;
             int bAdd;
             float fSpellButtons;
-            json jButton, jRectangle, jMetaMagic, jDrawList;
+            json jButton, jRectangle, jMetaMagic, jDrawList, jUses;
             // Add row to the column.
             if(bVertical) jCol = JsonArrayInsert(jCol, NuiCol(jRow));
             else jCol = JsonArrayInsert(jCol, NuiRow(jRow));
@@ -3006,9 +3116,15 @@ void ai_CreateWidgetNUI(object oPC, object oAssociate)
                         jButton = NuiWidth(NuiHeight(jButton, 35.0), 35.0);
                         jButton = NuiMargin(jButton, 0.0);
                         jButton = NuiTooltip(jButton, NuiBind("btn_widget_" + sIndex + "_tooltip"));
-                        jRectangle = NuiRect(4.0, 4.0, 10.0, 10.0);
+                        // Metamagic text.
+                        jRectangle = NuiRect(4.0, 24.0, 10.0, 31.0);
                         jMetaMagic = NuiDrawListText(JsonBool(TRUE), NuiColor(255, 255, 0), jRectangle, NuiBind("metamagic_" + sIndex + "_text"));
                         jDrawList = JsonArrayInsert(JsonArray(), jMetaMagic);
+                        jButton = NuiDrawList(jButton, JsonBool(TRUE), jDrawList);
+                        // Spell uses text.
+                        jRectangle = NuiRect(24.0, 2.0, 31.0, 8.0);
+                        jUses = NuiDrawListText(JsonBool(TRUE), NuiColor(255, 255, 255), jRectangle, NuiBind("uses_" + sIndex + "_text"));
+                        jDrawList = JsonArrayInsert(JsonArray(), jUses);
                         jButton = NuiDrawList(jButton, JsonBool(TRUE), jDrawList);
                         jRow = JsonArrayInsert(jRow, jButton);
                         fSpellButtons += 1.0;
@@ -3052,9 +3168,15 @@ void ai_CreateWidgetNUI(object oPC, object oAssociate)
                             jButton = NuiWidth(NuiHeight(jButton, 35.0), 35.0);
                             jButton = NuiMargin(jButton, 0.0);
                             jButton = NuiTooltip(jButton, NuiBind("btn_widget_" + sIndex + "_tooltip"));
-                            jRectangle = NuiRect(4.0, 4.0, 10.0, 10.0);
+                            // Metamagic text.
+                            jRectangle = NuiRect(4.0, 24.0, 10.0, 31.0);
                             jMetaMagic = NuiDrawListText(JsonBool(TRUE), NuiColor(255, 255, 0), jRectangle, NuiBind("metamagic_" + sIndex + "_text"));
                             jDrawList = JsonArrayInsert(JsonArray(), jMetaMagic);
+                            jButton = NuiDrawList(jButton, JsonBool(TRUE), jDrawList);
+                            // Spell uses text.
+                            jRectangle = NuiRect(24.0, 2.0, 31.0, 8.0);
+                            jUses = NuiDrawListText(JsonBool(TRUE), NuiColor(255, 255, 255), jRectangle, NuiBind("uses_" + sIndex + "_text"));
+                            jDrawList = JsonArrayInsert(JsonArray(), jUses);
                             jButton = NuiDrawList(jButton, JsonBool(TRUE), jDrawList);
                             jRow = JsonArrayInsert(jRow, jButton);
                             fSpellButtons += 1.0;
@@ -3149,7 +3271,7 @@ void ai_CreateWidgetNUI(object oPC, object oAssociate)
     json jLayout;
     int nToken, bBool;
     string sHeal, sText, sRange;
-    string sName = GetName(oAssociate);
+    string sName = ai_StripColorCodes(GetName(oAssociate));
     if(GetStringRight(sName, 1) == "s") sName = sName + "'";
     else sName = sName + "'s";
     if(bVertical)
@@ -3294,7 +3416,7 @@ void ai_CreateLootFilterNUI(object oPC, object oAssociate)
     }
     // Set the Layout of the window.
     json jLayout = NuiCol(jCol);
-    string sText, sName = GetName(oAssociate);
+    string sText, sName = ai_StripColorCodes(GetName(oAssociate));
     if(GetStringRight(sName, 1) == "s") sName = sName + "'";
     else sName = sName + "'s";
     int nToken = SetWindow(oPC, jLayout, sAssociateType + AI_LOOTFILTER_NUI, sName + " Loot Filter",
@@ -3372,7 +3494,7 @@ void ai_CreateCopySettingsNUI(object oPC, object oAssociate)
     DelayCommand (2.0, DeleteLocalInt (oPC, AI_NO_NUI_SAVE));
     // ************************************************************************* Width / Height
     // Row 1 ******************************************************************* 244 / 73
-    string sName = GetName(oAssociate);
+    string sName = ai_StripColorCodes(GetName(oAssociate));
     if(GetStringRight(sName, 1) == "s") sName = sName + "'";
     else sName = sName + "'s";
     json jRow = JsonArrayInsert(JsonArray(), NuiSpacer());
@@ -3539,7 +3661,7 @@ void ai_CreatePluginNUI(object oPC)
     }
     // Set the Layout of the window.
     json jLayout = NuiCol(jCol);
-    sName = GetName(oPC);
+    sName = ai_StripColorCodes(GetName(oPC));
     if(GetStringRight(sName, 1) == "s") sName = sName + "'";
     else sName = sName + "'s";
     int nToken = SetWindow(oPC, jLayout, AI_PLUGIN_NUI, sName + " PEPS Plugin Manager",
@@ -3666,7 +3788,7 @@ json ai_CheckItemAbilities(json jQuickListArray, object oCreature, object oItem,
                         if(nCharges) nUses = nCharges;
                         else nUses = nPerDay;
                     }
-                    sSpellIcon = Get2DAString("spells", "iConResRef", nSpell);
+                    sSpellIcon = Get2DAString("spells", "IconResRef", nSpell);
                 }
                 jSpell_Icon = JsonArrayInsert(jSpell_Icon, JsonString(sSpellIcon));
                 jSpell_Text = JsonArrayInsert(jSpell_Text, JsonString(sSpellName));
@@ -3814,7 +3936,7 @@ void ai_CreateQuickWidgetSelectionNUI(object oPC, object oAssociate)
     }
     // Set the Layout of the window.
     json jLayout = NuiCol(jCol);
-    string sText, sName = GetName(oAssociate);
+    string sText, sName = ai_StripColorCodes(GetName(oAssociate));
     if(GetStringRight(sName, 1) == "s") sName = sName + "'";
     else sName = sName + "'s";
     int nToken = SetWindow(oPC, jLayout, sAssociateType + AI_QUICK_WIDGET_NUI, sName + " Quick Widget Menu",
@@ -4003,72 +4125,70 @@ void ai_CreateQuickWidgetSelectionNUI(object oPC, object oAssociate)
     // Special abilities and skills.
     else if(nLevel == 10)
     {
-        for(nIndex = 1; nIndex <= AI_MAX_CLASSES_PER_CHARACTER; nIndex++)
+        json jCreature = ObjectToJson(oAssociate);
+        json jFeatList = GffGetList(jCreature, "FeatList");
+        int nIndex, nSuccessor;
+        json jFeat = JsonArrayGet(jFeatList, nIndex);
+        while(JsonGetType(jFeat) != JSON_TYPE_NULL)
         {
-            nClassIndex = GetClassByPosition(nIndex, oAssociate);
-            if(nClassIndex != CLASS_TYPE_INVALID)
+            nFeat = JsonGetInt(GffGetWord(jFeat, "Feat"));
+            if(Get2DAString("feat", "USESPERDAY", nFeat) != "" ||
+               Get2DAString("feat", "HostileFeat", nFeat) != "")
             {
-                nCounter = 0;
-                sClassFeats = Get2DAString("classes", "FeatsTable", nClassIndex);
-                nMax2daRow = Get2DARowCount(sClassFeats);
-                while(nCounter < nMax2daRow)
+                // Check for subfeats.
+                nSpell = StringToInt(Get2DAString("feat", "SPELLID", nFeat));
+                nSubSpell = StringToInt(Get2DAString("spells", "SubRadSpell1", nSpell));
+                //SendMessageToPC(oPC, "nFeat: " + IntToString(nFeat) +
+                //            " nSpell: " + IntToString(nSpell) +
+                //            " nSubSpell: " + IntToString(nSubSpell));
+                if(nSubSpell)
                 {
-                    if(Get2DAString(sClassFeats, "OnMenu", nCounter) != "0")
+                    for(nSubSpellIndex = 1; nSubSpellIndex <= 5; nSubSpellIndex++)
                     {
-                        nFeat = StringToInt(Get2DAString(sClassFeats, "FeatIndex", nCounter));
-                        if(GetHasFeat(nFeat, oAssociate, TRUE))
+                        sSubSpellIndex = IntToString(nSubSpellIndex);
+                        nSubSpell = StringToInt(Get2DAString("spells", "SubRadSpell" + sSubSpellIndex, nSpell));
+                        //SendMessageToPC(oPC, " nSpell: " + IntToString(nSpell) +
+                        //            " nSubSpell: " + IntToString(nSubSpell));
+                        if(nSubSpell != 0)
                         {
-                            // Check for subfeats.
-                            nSpell = StringToInt(Get2DAString("feat", "SPELLID", nFeat));
-                            nSubSpell = StringToInt(Get2DAString("spells", "SubRadSpell1", nSpell));
-                            //SendMessageToPC(oPC, "nFeat: " + IntToString(nFeat) +
-                            //            " nSpell: " + IntToString(nSpell) +
-                            //            " nSubSpell: " + IntToString(nSubSpell));
-                            if(nSubSpell)
-                            {
-                                for(nSubSpellIndex = 1; nSubSpellIndex <= 5; nSubSpellIndex++)
-                                {
-                                    sSubSpellIndex = IntToString(nSubSpellIndex);
-                                    nSubSpell = StringToInt(Get2DAString("spells", "SubRadSpell" + sSubSpellIndex, nSpell));
-                                    //SendMessageToPC(oPC, " nSpell: " + IntToString(nSpell) +
-                                    //            " nSubSpell: " + IntToString(nSubSpell));
-                                    if(nSubSpell != 0)
-                                    {
-                                        sSpellIcon = Get2DAString("spells", "iConResRef", nSubSpell);
-                                        jSpell_Icon = JsonArrayInsert(jSpell_Icon, JsonString(sSpellIcon));
-                                        sSpellName = GetStringByStrRef(StringToInt(Get2DAString("spells", "Name", nSubSpell)));
-                                        jSpell_Text = JsonArrayInsert(jSpell_Text, JsonString(sSpellName));
-                                        jSpell = JsonArray();
-                                        jSpell = JsonArrayInsert(jSpell, JsonInt(nSubSpell));
-                                        jSpell = JsonArrayInsert(jSpell, JsonInt(nClass));
-                                        jSpell = JsonArrayInsert(jSpell, JsonInt(-1)); // Level
-                                        jSpell = JsonArrayInsert(jSpell, JsonInt(255)); // MetaMagic
-                                        jSpell = JsonArrayInsert(jSpell, JsonInt(0)); // Domain
-                                        jSpell = JsonArrayInsert(jSpell, JsonInt(nFeat));
-                                        jQuickListArray = JsonArrayInsert(jQuickListArray, jSpell);
-                                    }
-                                }
-                            }
-                            else if((nFeat < 71 || nFeat > 81))
-                            {
-                                sSpellIcon = Get2DAString("feat", "ICON", nFeat);
-                                jSpell_Icon = JsonArrayInsert(jSpell_Icon, JsonString(sSpellIcon));
-                                sSpellName = GetStringByStrRef(StringToInt(Get2DAString("feat", "FEAT", nFeat)));
-                                jSpell_Text = JsonArrayInsert(jSpell_Text, JsonString(sSpellName));
-                                jSpell = JsonArray();
-                                jSpell = JsonArrayInsert(jSpell, JsonInt(nSpell));
-                                jSpell = JsonArrayInsert(jSpell, JsonInt(nClass));
-                                jSpell = JsonArrayInsert(jSpell, JsonInt(0)); // Level
-                                jSpell = JsonArrayInsert(jSpell, JsonInt(0)); // MetaMagic
-                                jSpell = JsonArrayInsert(jSpell, JsonInt(0)); // Domain
-                                jSpell = JsonArrayInsert(jSpell, JsonInt(nFeat));
-                                jQuickListArray = JsonArrayInsert(jQuickListArray, jSpell);
-                            }
+                            sSpellIcon = Get2DAString("spells", "iConResRef", nSubSpell);
+                            jSpell_Icon = JsonArrayInsert(jSpell_Icon, JsonString(sSpellIcon));
+                            sSpellName = GetStringByStrRef(StringToInt(Get2DAString("spells", "Name", nSubSpell)));
+                            jSpell_Text = JsonArrayInsert(jSpell_Text, JsonString(sSpellName));
+                            jSpell = JsonArray();
+                            jSpell = JsonArrayInsert(jSpell, JsonInt(nSubSpell));
+                            jSpell = JsonArrayInsert(jSpell, JsonInt(nClass));
+                            jSpell = JsonArrayInsert(jSpell, JsonInt(-1)); // Level
+                            jSpell = JsonArrayInsert(jSpell, JsonInt(255)); // MetaMagic
+                            jSpell = JsonArrayInsert(jSpell, JsonInt(0)); // Domain
+                            jSpell = JsonArrayInsert(jSpell, JsonInt(nFeat));
+                            jQuickListArray = JsonArrayInsert(jQuickListArray, jSpell);
                         }
                     }
-                    nCounter++;
+                }
+                else if((nFeat < 71 || nFeat > 81))
+                {
+                    nSuccessor = StringToInt(Get2DAString("feat", "SUCCESSOR", nFeat));
+                    if(nSuccessor && GetHasFeat(nSuccessor, oAssociate, TRUE))
+                    { /* Don't do anything we just skip adding this feat. */}
+                    else
+                    {
+                        sSpellIcon = Get2DAString("feat", "ICON", nFeat);
+                        jSpell_Icon = JsonArrayInsert(jSpell_Icon, JsonString(sSpellIcon));
+                        sSpellName = GetStringByStrRef(StringToInt(Get2DAString("feat", "FEAT", nFeat)));
+                        jSpell_Text = JsonArrayInsert(jSpell_Text, JsonString(sSpellName));
+                        jSpell = JsonArray();
+                        jSpell = JsonArrayInsert(jSpell, JsonInt(nSpell));
+                        jSpell = JsonArrayInsert(jSpell, JsonInt(nClass));
+                        jSpell = JsonArrayInsert(jSpell, JsonInt(0)); // Level
+                        jSpell = JsonArrayInsert(jSpell, JsonInt(0)); // MetaMagic
+                        jSpell = JsonArrayInsert(jSpell, JsonInt(0)); // Domain
+                        jSpell = JsonArrayInsert(jSpell, JsonInt(nFeat));
+                        jQuickListArray = JsonArrayInsert(jQuickListArray, jSpell);
+                    }
                 }
             }
+            jFeat = JsonArrayGet(jFeatList, ++nIndex);
         }
         // Checks for monsters special abilities.
         int nCounter = 0, nPreviousSpell = -1, nMaxSpellAbility = GetSpellAbilityCount(oAssociate);
@@ -4340,7 +4460,13 @@ void ai_CreateSpellMemorizationNUI(object oPC, object oAssociate)
         jAIData = JsonArraySet(jAIData, 10, jSpells);
         ai_SetAssociateDbJson(oPC, sAssociateType, "aidata", jAIData);
     }
-    if(nClassSelected < 1 || nClassSelected > AI_MAX_CLASSES_PER_CHARACTER) nClassSelected = 1;
+    if(nClassSelected < 1 || nClassSelected > AI_MAX_CLASSES_PER_CHARACTER)
+    {
+        nClassSelected = 1;
+        jSpells = JsonArraySet(jSpells, 0, JsonInt(1));
+        jAIData = JsonArraySet(jAIData, 10, jSpells);
+        ai_SetAssociateDbJson(oPC, sAssociateType, "aidata", jAIData);
+    }
     nClass = GetClassByPosition(nClassSelected, oAssociate);
     int nMaxMemorizationSlots = GetMemorizedSpellCountByLevel(oAssociate, nClass, nLevelSelected);
     jRow = JsonArray();
@@ -4372,7 +4498,7 @@ void ai_CreateSpellMemorizationNUI(object oPC, object oAssociate)
         fX = JsonGetFloat(JsonObjectGet(jLocations, "x"));
         fY = JsonGetFloat(JsonObjectGet(jLocations, "y"));
     }
-    string sText, sName = GetName(oAssociate);
+    string sText, sName = ai_StripColorCodes(GetName(oAssociate));
     if(GetStringRight(sName, 1) == "s") sName = sName + "'";
     else sName = sName + "'s";
     // Set the Layout of the window.
@@ -4637,7 +4763,13 @@ void ai_CreateSpellKnownNUI(object oPC, object oAssociate)
         jAIData = JsonArraySet(jAIData, 10, jSpells);
         ai_SetAssociateDbJson(oPC, sAssociateType, "aidata", jAIData);
     }
-    if(nClassSelected < 1 || nClassSelected > AI_MAX_CLASSES_PER_CHARACTER) nClassSelected = 1;
+    if(nClassSelected < 1 || nClassSelected > AI_MAX_CLASSES_PER_CHARACTER)
+    {
+        nClassSelected = 1;
+        jSpells = JsonArraySet(jSpells, 0, JsonInt(1));
+        jAIData = JsonArraySet(jAIData, 10, jSpells);
+        ai_SetAssociateDbJson(oPC, sAssociateType, "aidata", jAIData);
+    }
     nClass = GetClassByPosition(nClassSelected, oAssociate);
     jRow = JsonArray();
     for(nIndex = 0; nIndex < 10; nIndex++)
@@ -4688,7 +4820,7 @@ void ai_CreateSpellKnownNUI(object oPC, object oAssociate)
         fX = JsonGetFloat(JsonObjectGet(jLocations, "x"));
         fY = JsonGetFloat(JsonObjectGet(jLocations, "y"));
     }
-    string sText, sName = GetName(oAssociate);
+    string sText, sName = ai_StripColorCodes(GetName(oAssociate));
     if(GetStringRight(sName, 1) == "s") sName = sName + "'";
     else sName = sName + "'s";
     // Set the Layout of the window.

@@ -75,10 +75,11 @@ void DeathlessFrenzyCheck(object oTarget);
 // * PRC Version of a Bioware function to disable include loops
 void PRCRemoveSpellEffects(int nSpell_ID, object oCaster, object oTarget);
 
+
 /**
  * Target is immune to gaze attacks
  *
- * @return           the Dazzle effect
+ * @return           the Gaze Immunity effect
  */
 effect EffectGazeImmune();
 
@@ -88,6 +89,9 @@ effect EffectGazeImmune();
  * @return           the Dazzle effect
  */
 effect EffectDazzle();
+
+//ebonfowl: adding this function to check if a target is already shaken
+int GetIsShaken(object oTarget);
 
 /**
  * Shaken effect: -2 to attack, all skills and saving throws
@@ -177,14 +181,11 @@ effect EffectAbilityBasedSkillIncrease(int iAbility, int iIncrease = 1);
  */
 effect EffectAbilityBasedSkillDecrease(int iAbility, int iDecrease = 1);
 
-//ebonfowl: adding this function to check if a target is already shaken
-int GetIsShaken(object oTarget);
-
 //////////////////////////////////////////////////
 /* Include section                              */
 //////////////////////////////////////////////////
-
 #include "prc_inc_castlvl" // get prc_racial_const, prc_inc_nwscript, prc_inc_newip
+#include "inc_epicspelldef"
 
 //////////////////////////////////////////////////
 /* Internal functions                           */
@@ -268,6 +269,8 @@ object GetObjectToApplyNewEffect(string sTag, object oPC, int nStripEffects = TR
         SetCreatureAppearanceType(oWP, APPEARANCE_TYPE_INVISIBLE_HUMAN_MALE);
         ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectVisualEffect(VFX_DUR_CUTSCENE_INVISIBILITY), oWP);
         ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectCutsceneGhost(), oWP);
+		AssignCommand(oWP, ActionUseSkill(SKILL_HIDE, oWP));
+		
     }
     //remove previous effects
     if(nStripEffects)
@@ -746,7 +749,6 @@ effect EffectImmunityMiscAll()
 //:: Immunity to all gaze attacks
 effect EffectGazeImmune()
 {
-	effect eBlank;
 
     effect eReturn = EffectSpellImmunity(SPELLABILITY_GAZE_CHARM);	
 			eReturn = EffectSpellImmunity(SPELLABILITY_GAZE_CONFUSION);
@@ -768,6 +770,23 @@ effect EffectGazeImmune()
     return eReturn;
 }
 
+//:: Immunity to all perification attacks
+effect EffectPetrificationImmune()
+{
+    effect eReturn = EffectSpellImmunity(SPELLABILITY_TOUCH_PETRIFY);	
+			eReturn = EffectSpellImmunity(SPELLABILITY_BREATH_PETRIFY);
+			eReturn = EffectSpellImmunity(SPELL_FLESH_TO_STONE);
+			eReturn = EffectSpellImmunity(SPELL_STONEHOLD);
+			eReturn = EffectSpellImmunity(SPELL_EPIC_A_STONE);
+			eReturn = EffectSpellImmunity(POWER_CRYSTALLIZE);
+			eReturn = EffectSpellImmunity(MELD_BASILISK_MASK);
+			eReturn = EffectSpellImmunity(SPELLABILITY_GAZE_PETRIFY);
+			
+			eReturn = TagEffect(eReturn, "PRCPetrificationImmune");
+			
+    return eReturn;
+}
+
 int GetIsShaken(object oTarget)
 {
     effect eEffect = GetFirstEffect(oTarget);
@@ -785,5 +804,11 @@ int GetIsShaken(object oTarget)
     return FALSE;
 }
 
+// Forward declarations for size change effects  
+// Implementations are in prc_inc_size  
+effect EffectSizeChange(object oTarget, int nObjectType, int bEnlarge, int nChanges);  
+void DelayedSetVisualTransform(int nExpectedGeneration, object oTarget, int nTransform, float fValue);  
+void DelaySetVisualTransform(float fDelay, object oTarget, string sGenerationName, int nTransform, float fValue);
+
 //:: Test void
-//:: void main() {}
+//::void main() {}

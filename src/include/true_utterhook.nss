@@ -18,6 +18,7 @@
 #include "prc_inc_spells"
 #include "inc_utility"
 #include "prc_inc_itmrstr"
+#include "true_inc_trufunc"
 
 
 // This function holds all functions that are supposed to run before the actual
@@ -41,6 +42,16 @@ int TruePreUtterCastCode()
     int bUtterIsHostile = Get2DACache("spells", "HostileSetting", nUtterID) == "1";
 
     int nContinue = !ExecuteScriptAndReturnInt("prespellcode",oTrueSpeaker);
+
+    //---------------------------------------------------------------------------
+    // Block forsakers from using truenaming
+    //---------------------------------------------------------------------------
+
+	if(GetLevelByClass(CLASS_TYPE_FORSAKER, oTrueSpeaker) > 0)  
+	{  
+		SendMessageToPC(oTrueSpeaker, "Forsakers cannot use the power of truenaming.");  
+		return FALSE;  
+	}
 
     //---------------------------------------------------------------------------
     // Break any spell require maintaining concentration

@@ -14,6 +14,7 @@
 #include "prc_inc_spells"
 #include "inc_utility"
 #include "x2_inc_spellhook"
+#include "tob_inc_tobfunc"
 
 // This function holds all functions that are supposed to run before the actual
 // spellscript gets run. If this functions returns FALSE, the spell is aborted
@@ -78,7 +79,14 @@ int PreManeuverCastCode()
     //---------------------------------------------------------------------------    
     if(nContinue)
     	nContinue = !GetLocalInt(oInitiator, "CrusaderBreak");
-
+	//---------------------------------------------------------------------------  
+	// Forsakers can't use supernatural maneuvers  
+	//---------------------------------------------------------------------------  
+	if (nContinue && GetIsManeuverSupernatural(nMoveId) && GetLevelByClass(CLASS_TYPE_FORSAKER, oInitiator))  
+	{  
+		FloatingTextStringOnCreature("Forsakers cannot use supernatural maneuvers!", oInitiator, FALSE);  
+		nContinue = FALSE;  
+	}  
     //---------------------------------------------------------------------------
     // Run NullPsionicsField Check
     //---------------------------------------------------------------------------

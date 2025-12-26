@@ -380,6 +380,7 @@ int Vile_Feat(int iTypeWeap)
             case BASE_ITEM_BASTARDSWORD: return GetHasFeat(FEAT_VILE_MARTIAL_BASTARDSWORD);
             case BASE_ITEM_BATTLEAXE: return GetHasFeat(FEAT_VILE_MARTIAL_BATTLEAXE);
             case BASE_ITEM_CLUB: return GetHasFeat(FEAT_VILE_MARTIAL_CLUB);
+			case BASE_ITEM_CRAFTED_SCEPTER: return GetHasFeat(FEAT_VILE_MARTIAL_CLUB);
             case BASE_ITEM_DAGGER: return GetHasFeat(FEAT_VILE_MARTIAL_DAGGER);
             case BASE_ITEM_DART: return GetHasFeat(FEAT_VILE_MARTIAL_DART);
             case BASE_ITEM_DIREMACE: return GetHasFeat(FEAT_VILE_MARTIAL_DIREMACE);
@@ -426,7 +427,7 @@ int Vile_Feat(int iTypeWeap)
 														GetHasFeat(FEAT_VILE_MARTIAL_RAPIER) || 
 														GetHasFeat(FEAT_VILE_MARTIAL_ELVEN_THINBLADE));
 														
-            case BASE_ITEM_ELVEN_COURTBLADE: 	return GetHasFeat(FEAT_VILE_MARTIAL_GREATSWORD || 
+            case BASE_ITEM_ELVEN_COURTBLADE: 	return (GetHasFeat(FEAT_VILE_MARTIAL_GREATSWORD) || 
 														GetHasFeat(FEAT_VILE_MARTIAL_ELVEN_COURTBLADE));
 			
 			case BASE_ITEM_DOUBLE_SCIMITAR:		return GetHasFeat(FEAT_VILE_MARTIAL_DBL_SCIMITAR);
@@ -461,6 +462,7 @@ int GetSanctifedMartialFeat(int iTypeWeap)
             case BASE_ITEM_BASTARDSWORD: 		return FEAT_SANCTIFY_MARTIAL_BASTARDSWORD;
             case BASE_ITEM_BATTLEAXE: 			return FEAT_SANCTIFY_MARTIAL_BATTLEAXE;
             case BASE_ITEM_CLUB: 				return FEAT_SANCTIFY_MARTIAL_CLUB;
+			case BASE_ITEM_CRAFTED_SCEPTER:		return FEAT_SANCTIFY_MARTIAL_CLUB;
             case BASE_ITEM_DAGGER: 				return FEAT_SANCTIFY_MARTIAL_DAGGER;
             case BASE_ITEM_DART: 				return FEAT_SANCTIFY_MARTIAL_DART;
             case BASE_ITEM_DIREMACE: 			return FEAT_SANCTIFY_MARTIAL_DIREMACE;
@@ -535,6 +537,7 @@ int Sanctify_Feat(int iTypeWeap)
             case BASE_ITEM_BASTARDSWORD: 		return GetHasFeat(FEAT_SANCTIFY_MARTIAL_BASTARDSWORD);
             case BASE_ITEM_BATTLEAXE: 			return GetHasFeat(FEAT_SANCTIFY_MARTIAL_BATTLEAXE);
             case BASE_ITEM_CLUB: 				return GetHasFeat(FEAT_SANCTIFY_MARTIAL_CLUB);
+			case BASE_ITEM_CRAFTED_SCEPTER:		return GetHasFeat(FEAT_SANCTIFY_MARTIAL_CLUB);			
             case BASE_ITEM_DAGGER: 				return GetHasFeat(FEAT_SANCTIFY_MARTIAL_DAGGER);
             case BASE_ITEM_DART: 				return GetHasFeat(FEAT_SANCTIFY_MARTIAL_DART);
             case BASE_ITEM_DIREMACE: 			return GetHasFeat(FEAT_SANCTIFY_MARTIAL_DIREMACE);

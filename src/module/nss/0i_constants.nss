@@ -7,7 +7,7 @@
  Changes to any constants will not take effect until the scripts are recompiled.
 *///////////////////////////////////////////////////////////////////////////////
 
-const string PHILOS_VERSION = "Philos' Enhancing Player System (PEPS) version:07.20.25";
+const string PHILOS_VERSION = "Philos' Enhancing Player System (PEPS) version:11.16.25";
 // The following constants are designed to be changed to allow the AI to work
 // differently based on what a developer wants.
 // If you change these constants make sure the database has been removed
@@ -18,7 +18,7 @@ const string PHILOS_VERSION = "Philos' Enhancing Player System (PEPS) version:07
 // This will only work if you are using the PEPS menu system.
 const int AI_DEBUG = FALSE;
 // Defines if we are compiling for single player or a server. Always on for servers!
-const int AI_SERVER = FALSE;
+const int AI_SERVER = TRUE;
 // The number of classes allowed for a creature to take in the server/module.
 const int AI_MAX_CLASSES_PER_CHARACTER = 8;
 // Taunts cool down time before the AI attemps another Taunt.
@@ -35,14 +35,14 @@ const int AI_MONSTER_HEAL_OUT_COMBAT_CHANCE = 70;
 const int AI_HENCHMAN_WIDGET = TRUE;
 // Change the Custom token number if it conflicts with your server.
 const int AI_BASE_CUSTOM_TOKEN = 1000;
-// Delay between creatures casting Buff spells. Must be minimum of 0.1 seconds.
-const float AI_HENCHMAN_BUFF_DELAY = 0.2;
 
 //*******************  These can be changed within the game  *******************
 // Moral checks on or off. If wounded they will make Will saves, if they fail the flee.
 const int AI_MORAL_CHECKS = FALSE;
 // Allows monsters to prebuff before combat starts.
 const int AI_PREBUFF = TRUE;
+// Allows monsters to buff with all spells before combat starts. VERY DIFFICULT!
+const int AI_FULL_BUFF = FALSE;
 // Allows monsters cast summons spells when prebuffing.
 const int AI_PRESUMMONS = TRUE;
 // Allows monsters to use tactical AI scripts such as ambush, flanker, ranged.
@@ -111,8 +111,13 @@ const int AI_SCOUT_AHEAD_ON = TRUE;
 const int AI_OPEN_INVENTORY = TRUE;
 // Allows players to have associates pickup loot.
 const int AI_PICKUP_LOOT = TRUE;
-// Allows players to remove a henchman.
+// Allows players to take any henchman that is standing around.
+const int AI_ALLOW_TAKING_HENCHMAN = FALSE;
+// Allows players to remove a henchman through PEPS.
 const int AI_REMOVE_HENCHMAN_ON = FALSE;
+// Allows players to toggle patrolling ahead via the radial menu for remove henchman.
+// Used on my server as a way to toggle patrolling ahead via the radial menu.
+const int AI_PATROL_AHEAD_RADIAL_OPTION = FALSE;
 //*****************************  Health Constants  *****************************
 // % of health for when a creature is considered wounded.
 const int AI_HEALTH_WOUNDED = 50;
@@ -141,7 +146,9 @@ const string AI_EFFECT_ICON_NUI = "ai_effect_icon_nui";
 // The following constants are core constants and changing any of these without
 // understanding the whole system could cause unforseen results.
 //                            CHANGE AT YOUR OWN RISK.
-// Variable used to asave a monster object for changing.
+// Variable used to check if the module is running as a server.
+const string AI_IS_SERVER = "AI_IS_SERVER";
+// Variable used to save a monster object for changing.
 const string AI_MONSTER_OBJECT = "AI_MONSTER_OBJECT";
 // Variable used to save a monsters json for changing.
 const string AI_MONSTER_JSON = "AI_MONSTER_JSON";
@@ -160,7 +167,7 @@ const string AI_PLUGIN_SET = "AI_PLUGIN_SET";
 // Monster modification variable to let PEPS know what mods are available.
 const string AI_MONSTER_MOD_JSON = "AI_MONSTER_MOD_JSON";
 // The maximum number of henchman the code works with.
-const int AI_MAX_HENCHMAN = 12;
+const int AI_MAX_HENCHMAN = 30;
 // Delay between Henchman casting Healing spells. Must be minimum of 0.5 seconds.
 const float AI_HENCHMAN_HEALING_DELAY = 6.0;
 // A variable that can be set on creatures to stop mobile animations.
@@ -219,7 +226,6 @@ const string AI_I_AM_DEAD = "AI_I_AM_DEAD";
 const string AI_I_AM_DISEASED = "AI_I_AM_DISEASED";
 const string AI_I_AM_POISONED = "AI_I_AM_POISONED";
 const string AI_I_AM_WEAK = "AI_I_AM_WEAK";
-const int AI_ALLY_SEES_AN_ENEMY = 1;
 const int AI_ALLY_HEARD_AN_ENEMY = 2;
 const int AI_ALLY_ATKED_BY_WEAPON = 3;
 const int AI_ALLY_ATKED_BY_SPELL = 4;
@@ -228,6 +234,7 @@ const int AI_ALLY_IS_DEAD = 6;
 const int AI_ALLY_IS_DISEASED = 7;
 const int AI_ALLY_IS_POISONED = 8;
 const int AI_ALLY_IS_WEAK = 9;
+const int AI_ALLY_SEES_AN_ENEMY = 10;
 const string AI_MY_TARGET = "AI_MY_TARGET";
 // Constant used by monsters to reduce checks while searching for unseen targets.
 const string AI_AM_I_SEARCHING = "AI_AM_I_SEARCHING";
@@ -238,6 +245,8 @@ const string AI_IS_INVISIBLE = "AI_IS_INVISIBLE";
 // Constants used in combat to keep track of a creatures last action.
 // 0+ is the last spell cast from the line number in Spells.2da.
 const string sLastActionVarname = "AI_LAST_ACTION";
+// Constants used in combat to keep track of a creatures last action time.
+const string sLastActionTimeVarname = "AI_LAST_ACTION_TIME";
 const int AI_LAST_ACTION_CAST_SPELL = -1;
 const int AI_LAST_ACTION_NONE = -2;
 const int AI_LAST_ACTION_MELEE_ATK = -3;
@@ -255,6 +264,8 @@ const string AI_ATTACKED_PHYSICAL = "AI_ATTACKED_PHYSICAL";
 const string AI_ATTACKED_SPELL = "AI_ATTACKED_SPELL";
 // Variable name used to keep track of a creatures normal polymorph form.
 const string AI_NORMAL_FORM = "AI_NORMAL_FORM";
+// Variable name used to have associates defined as Polymorphed.
+const string AI_POLYMORPHED = "AI_POLYMORPHED";
 // Variable name used to keep track if a creature has been buffed yet.
 const string AI_CASTER_BUFFS_SET = "AI_CASTER_BUFFS_SET";
 // Variable name used to keep track of rounds in combat for a custom ai script.
@@ -320,6 +331,7 @@ const int AI_CONDITION_CONFUSED       = 0x00020000;
 const int AI_CONDITION_CURSE          = 0x00040000;
 const int AI_CONDITION_PARALYZE       = 0x00080000;
 const int AI_CONDITION_DOMINATED      = 0x00100000;
+const int AI_CONDITION_DEAD           = 0x00200000;
 // Database constants for Associate modes.
 const string AI_MODE_DB_TABLE = "AI_MODE_DB_TABLE";
 // Bitwise constants for Associate modes that are used with Get/SetAssociateMode().
@@ -394,30 +406,31 @@ const int AI_MAGIC_NO_SPONTANEOUS_CURE = 0x00000800; // Caster will stop using s
 const string AI_NO_NUI_SAVE = "AI_NO_NUI_SAVE";
 // Bitwise menu constants for Widget buttons that are used with Get/SetAssociateWidgetButtons().
 const string sWidgetButtonsVarname = "ASSOCIATE_WIDGET_BUTTONS";
-const int BTN_WIDGET_OFF       = 0x00000001; // Removes the widget from the screen, For PC it removes all associates.
-const int BTN_WIDGET_LOCK      = 0x00000002; // Locks the widget to the current coordinates.
-const int BTN_CMD_GUARD        = 0x00000004; // Command associates to Guard Me. PC widget only.
-const int BTN_CMD_FOLLOW       = 0x00000008; // Command associates to Follow. PC widget only.
-const int BTN_CMD_HOLD         = 0x00000010; // Command associates to Stand Ground. PC widget only.
-const int BTN_CMD_ATTACK       = 0x00000020; // Command associates to Attack Nearest. PC widget only.
-const int BTN_BUFF_REST        = 0x00000040; // Buffs with long duration spells after resting. Associate widget only.
-const int BTN_BUFF_SHORT       = 0x00000080; // Buffs with short duration spells.
-const int BTN_BUFF_LONG        = 0x00000100; // Buffs with long duration spells.
-const int BTN_BUFF_ALL         = 0x00000200; // Buffs with all spells.
-const int BTN_CMD_ACTION       = 0x00000400; // Command associate to do an action.
-const int BTN_CMD_GHOST_MODE   = 0x00000800; // Toggle's associates ghost mode.
-const int BTN_CMD_AI_SCRIPT    = 0x00001000; // Toggle's special tactics ai scripts.
-const int BTN_CMD_PLACE_TRAP   = 0x00002000; // A trapper may place traps.
-const int BTN_CMD_CAMERA       = 0x00004000; // Places camera view on associate.
-const int BTN_CMD_INVENTORY    = 0x00008000; // Opens inventory of associate.
-const int BTN_CMD_FAMILIAR     = 0x00010000; // Summons familiar.
-const int BTN_CMD_COMPANION    = 0x00020000; // Summons Companion.
-const int BTN_CMD_SEARCH       = 0x00040000; // Command all associates to use search mode. PC widget only.
-const int BTN_CMD_STEALTH      = 0x00080000; // Command all associates to use stealth mode. PC widget only.
-const int BTN_CMD_SCOUT        = 0x00100000; // Command associate to scout ahead of the part.
-const int BTN_CMD_SPELL_WIDGET = 0x00200000; // Allows adding or removing spells from Spell Widget.
-const int BTN_CMD_JUMP_TO      = 0x00400000; // Player can make associates jump to them.
-const int BTN_WIDGET_VERTICAL  = 0x80000000; // Widget will be displayed vertical.
+const int BTN_WIDGET_OFF        = 0x00000001; // Removes the widget from the screen, For PC it removes all associates.
+const int BTN_WIDGET_LOCK       = 0x00000002; // Locks the widget to the current coordinates.
+const int BTN_CMD_GUARD         = 0x00000004; // Command associates to Guard Me. PC widget only.
+const int BTN_CMD_FOLLOW        = 0x00000008; // Command associates to Follow. PC widget only.
+const int BTN_CMD_HOLD          = 0x00000010; // Command associates to Stand Ground. PC widget only.
+const int BTN_CMD_ATTACK        = 0x00000020; // Command associates to Attack Nearest. PC widget only.
+const int BTN_BUFF_REST         = 0x00000040; // Buffs with long duration spells after resting. Associate widget only.
+const int BTN_BUFF_SHORT        = 0x00000080; // Buffs with short duration spells.
+const int BTN_BUFF_LONG         = 0x00000100; // Buffs with long duration spells.
+const int BTN_BUFF_ALL          = 0x00000200; // Buffs with all spells.
+const int BTN_CMD_ACTION        = 0x00000400; // Command associate to do an action.
+const int BTN_CMD_GHOST_MODE    = 0x00000800; // Toggle's associates ghost mode.
+const int BTN_CMD_AI_SCRIPT     = 0x00001000; // Toggle's special tactics ai scripts.
+const int BTN_CMD_PLACE_TRAP    = 0x00002000; // A trapper may place traps.
+const int BTN_CMD_CAMERA        = 0x00004000; // Places camera view on associate.
+const int BTN_CMD_INVENTORY     = 0x00008000; // Opens inventory of associate.
+const int BTN_CMD_FAMILIAR      = 0x00010000; // Summons familiar.
+const int BTN_CMD_COMPANION     = 0x00020000; // Summons Companion.
+const int BTN_CMD_SEARCH        = 0x00040000; // Command all associates to use search mode. PC widget only.
+const int BTN_CMD_STEALTH       = 0x00080000; // Command all associates to use stealth mode. PC widget only.
+const int BTN_CMD_SCOUT         = 0x00100000; // Command associate to scout ahead of the part.
+const int BTN_CMD_SPELL_WIDGET  = 0x00200000; // Allows adding or removing spells from Spell Widget.
+const int BTN_CMD_JUMP_TO       = 0x00400000; // Player can make associates jump to them.
+const int BTN_ASSOC_WIDGETS_OFF = 0x00800000; // Turns all associate widgets on/off.
+const int BTN_WIDGET_VERTICAL   = 0x80000000; // Widget will be displayed vertical.
 // Bitwise menu constants for Associate AI buttons that are used with Get/SetAssociateAIButtons().
 const string sAIButtonsVarname = "ASSOCIATE_AI_BUTTONS";
 const int BTN_AI_FOR_PC             = 0x00000001; // PC use AI. PC widget only.
@@ -521,6 +534,8 @@ const string AI_ASSOCIATE_PERCEPTION = "AI_PERCEPTION_RANGE";
 const string AI_ASSOC_PERCEPTION_DISTANCE = "AI_ASSOC_PERCEPTION_DISTANCE";
 // Variable that holds the open doors range of the henchman.
 const string AI_OPEN_DOORS_RANGE = "AI_OPEN_DOORS_RANGE";
+// Variable that holds the delay for casting buff spells.
+const string AI_DELAY_BUFF_CASTING = "AI_DELAY_BUFF_CASTING";
 // Variable that holds the Spell widgets json data.
 const string AI_SPELLS_WIDGET = "AI_SPELLS_WIDGET";
 // The number of Buff Groups
@@ -548,6 +563,8 @@ const string AI_PC_LOCKED_TARGET = "AI_PC_LOCKED_TARGET";
 const string AI_TALENT_IMMUNITY = "AI_TALENT_IMMUNITY";
 // Variables keeps track of the maximum level for the talent category.
 const string AI_MAX_TALENT = "AI_MAX_TALENT_";
+// Variables keeps track of the maximum level for the talent level.
+const string AI_MAX_LEVEL = "AI_MAX_LEVEL_";
 // Backward compatability constants.
 const int X2_EVENT_CONCENTRATION_BROKEN = 12400;
 // Variable set on the module if the module is using PRC.
@@ -568,6 +585,12 @@ const string AI_MODULE_GUI_EVENT = "AI_MODULE_GUI_EVENT";
 const string AI_TARGET_MODE = "AI_TARGET_MODE";
 // Variable used on the player to define which associate triggered the OnPlayer Target.
 const string AI_TARGET_ASSOCIATE = "AI_TARGET_ASSOCIATE";
+// Variable use on the player to define if the player is using target mode on an associate.
+const string AI_TARGET_MODE_ON = "AI_TARGET_MODE_ON";
+// Variable used on the player to define what associate has Target Mode set on it.
+const string AI_TARGET_MODE_ASSOCIATE = "AI_TARGET_MODE_ASSOCIATE";
+// Variable used on a creature to define how long ago their immunities were saved.
+const string sIPTimeStampVarname = "AI_IP_TIMESTAMP";
 // Bitwise constants for immune damage item properties that is used with Get/SetItemProperty().
 const string sIPImmuneVarname = "AI_IP_IMMUNE";
 // Bitwise constants for resisted damage item properties that is used with Get/SetItemProperty().
@@ -585,6 +608,8 @@ const string AI_RULE_DEBUG_CREATURE = "AI_RULE_DEBUG_CREATURE";
 const string AI_RULE_MORAL_CHECKS = "AI_RULE_MORAL_CHECKS";
 // Allows monsters to prebuff before combat starts.
 const string AI_RULE_BUFF_MONSTERS = "AI_RULE_BUFF_MONSTERS";
+// Allows monsters to prebuff with all defensive spells before combat starts.
+const string AI_RULE_FULL_BUFF_MONSTERS = "AI_RULE_FULL_BUFF_MONSTERS";
 // Allows monsters to use the ambush AI scripts.
 const string AI_RULE_AMBUSH = "AI_RULE_AMBUSH";
 // Enemies may summon familiars and Animal companions and will be randomized.

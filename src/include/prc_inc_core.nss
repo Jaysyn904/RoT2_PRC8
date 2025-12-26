@@ -133,6 +133,7 @@ const int METAMAGIC_QUICKEN_LEVEL = 4;
 #include "prc_inc_damage"
 #include "prc_inc_sb_const"	// Spell Book Constants
 #include "x0_i0_position"
+#include "inc_newspellbook"
 
 /*
 	access to prc_inc_nwscript via prc_inc_damage
@@ -410,6 +411,8 @@ int PRCGetSpellLevelForClass(int nSpell, int nClass)
         sSpellLevel = Get2DACache("spells", "Cleric", nSpell);
     else if (nClass == CLASS_TYPE_BARD)
         sSpellLevel = Get2DACache("spells", "Bard", nSpell);
+	else if (nClass == CLASS_TYPE_ASSASSIN)
+        sSpellLevel = Get2DACache("spells", "Assassin", nSpell);
     else if (nClass == CLASS_TYPE_CULTIST_SHATTERED_PEAK)
         sSpellLevel = Get2DACache("spells", "Cultist", nSpell);  
     else if (nClass == CLASS_TYPE_NENTYAR_HUNTER)

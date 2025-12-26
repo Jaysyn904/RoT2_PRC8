@@ -4,6 +4,11 @@
 //:: PRC Options Conversation
 const int FEAT_OPTIONS_CONVERSATION = 2285;
 
+//;; Builder Feats
+const int FEAT_ARCHETYPAL_FORM 		= 2918;
+const int FEAT_INTRINSIC_ARMOR 		= 25990;
+const int FEAT_INTRINSIC_WEAPON 	= 25991;
+
 //:: Missing Bioware Feats
 const int FEAT_EPIC_PLANAR_TURNING = 854;
 
@@ -219,6 +224,9 @@ const int FEAT_MAGICAL_ARTISAN_CREATE_INFUSION	= 25961;
 const int FEAT_PLANT_DEFIANCE					= 25992;
 const int FEAT_PLANT_CONTROL					= 25993;
 
+ //:: Lost Empires of Faerun feats
+const int FEAT_CRAFT_SCEPTER					= 25962;
+const int FEAT_MAGICAL_ARTISAN_CRAFT_SCEPTER	= 25963;
 
 //:: Racial Feats
 const int FEAT_WEMIC_JUMP_8        = 4518;
@@ -1314,6 +1322,7 @@ const int FEAT_SOMATIC_WEAPONRY                        = 5186;
 
 // Forgotten Realms Campaign Setting
 const int FEAT_INSCRIBE_RUNE                           = 2462;
+const int EPIC_FEAT_INSCRIBE_EPIC_RUNES                = 2549;
 
 // Miniature Handbook
 const int FEAT_SHIELDMATE                              = 3258;
@@ -3725,6 +3734,9 @@ const int FEAT_EPIC_ARTIFICER               = 4072;
 /*//////////////////////////////////////////////////
 ////////////////   END INFUSIONS   /////////////////
 //////////////////////////////////////////////////*/
+
+//:: Monk
+const int FEAT_MONK_ABUNDANT_STEP				= 2351; 
 
 //Justice of Weald and Woe
 const int FEAT_LUCKY_SHOT                   = 24021;
@@ -6275,6 +6287,7 @@ const int FEAT_DSONG_SPELLCASTING_NONE 		= 19592;
 const int FEAT_OLLAM_SPELLCASTING_NONE 		= 19593;
 
 //:: PRC8 Hidden Talent Feats
+const int FEAT_HIDDEN_TALENT = 25900;
 const int FEAT_HIDDEN_TALENT_BIOFEEDBACK = 25901;
 const int FEAT_HIDDEN_TALENT_BITE_WOLF = 25902;
 const int FEAT_HIDDEN_TALENT_BOLT = 25903;

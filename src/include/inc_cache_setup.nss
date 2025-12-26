@@ -18,100 +18,16 @@
 //////////////////////////////////////////////////
 /* Include section                              */
 //////////////////////////////////////////////////
-#include "utl_i_sqlocals"
+
 #include "inc_2dacache"
-
-
-void PRC_BuildSpellIDIndex();
-
 
 //////////////////////////////////////////////////
 /* Function defintions                          */
 //////////////////////////////////////////////////
 
-/**
- * Build the SpellID ? RealSpellID index for all classes
- * Stores results directly in SQLite using utl_i_sqlocals.
- */
-void PRC_BuildSpellIDIndex()
-{
-    object oMod = GetModule();
-    int nRow;
-    int nFileEnd;
-    string s2DA;
-    string sSpellID, sRealSpellID;
-    int nSpellID, nRealSpellID;
-
-    int nIndex = 0;
-    while (nIndex <= 30)
-    {
-        switch(nIndex)
-        {
-            case 0: s2DA = "cls_psipw_psion"; break;
-            case 1: s2DA = "cls_psipw_psywar"; break;
-            case 2: s2DA = "cls_psipw_wilder"; break;
-            case 3: s2DA = "cls_psipw_foz"; break;
-            case 4: s2DA = "cls_psipw_warmnd"; break;
-            case 5: s2DA = "cls_true_utter"; break;
-            case 6: s2DA = "cls_move_crusdr"; break;
-            case 7: s2DA = "cls_move_swdsge"; break;
-            case 8: s2DA = "cls_move_warbld"; break;
-            case 9: s2DA = "cls_inv_dfa"; break;
-            case 10: s2DA = "cls_inv_drgshm"; break;
-            case 11: s2DA = "cls_inv_warlok"; break;
-            case 12: s2DA = "cls_spell_archv"; break;
-            case 13: s2DA = "cls_spell_bard"; break;
-            case 14: s2DA = "cls_spell_beguil"; break;
-            case 15: s2DA = "cls_spell_dnecro"; break;
-            case 16: s2DA = "cls_spell_duskbl"; break;
-            case 17: s2DA = "cls_spell_favsol"; break;
-            case 18: s2DA = "cls_spell_harper"; break;
-            case 19: s2DA = "cls_spell_hexbl"; break;
-            case 20: s2DA = "cls_spell_justww"; break;
-            case 21: s2DA = "cls_spell_sorc"; break;
-            case 22: s2DA = "cls_spell_schord"; break;
-            case 23: s2DA = "cls_spell_suel"; break;
-            case 24: s2DA = "cls_spell_vigil"; break;
-            case 25: s2DA = "cls_spell_wrmage"; break;
-            case 26: s2DA = "cls_spell_kngtwv"; break;
-            case 27: s2DA = "cls_psipw_psyrog"; break;
-            case 28: s2DA = "cls_myst_shdcst"; break;
-            case 29: s2DA = "cls_myst_shdsmt"; break;
-            case 30: s2DA = "cls_spell_sharss"; break;
-        }
-
-        nRow = 0;
-        nFileEnd = PRCGetDynamicFileEnd(s2DA);
-        while (nRow < nFileEnd)
-        {
-            sSpellID = Get2DACache(s2DA, "SpellID", nRow);
-            sRealSpellID = Get2DACache(s2DA, "RealSpellID", nRow);
-
-            if (sSpellID != "" && sSpellID != "****" && sRealSpellID != "" && sRealSpellID != "****")
-            {
-                nSpellID = StringToInt(sSpellID);
-                nRealSpellID = StringToInt(sRealSpellID);
-                string sKey = "PRC_GetRowFromSpellID_" + IntToString(nSpellID);
-                SetLocalInt(oMod, sKey, nRealSpellID);
-				
-				if(DEBUG) DoDebug("PRC_BuildSpellIDIndex: Adding SpellID " + sSpellID + " -> RealSpellID " + sRealSpellID);
-            }
-
-            nRow++;
-        }
-
-        nIndex++;
-    }
-
-    if (DEBUG) DoDebug("PRC_BuildSpellIDIndex: SpellID -> RealSpellID index cached in SQLite.");
-}
-
 void Cache_Done()
 {
     WriteTimestampedLogEntry("2da caching complete");
-	
-	// Build the persistent SpellID ? Row index mapping
-    PRC_BuildSpellIDIndex();
 }
 
 void Cache_Class_Feat(int nClass, int nRow = 0)
@@ -444,5 +360,3 @@ void Cache_2da_data()
     Cache_Appearance();
 }
 
-//:: test void
-//:: void main (){}

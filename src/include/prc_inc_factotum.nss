@@ -49,6 +49,8 @@ const int BRILLIANCE_SLOT_3 = 3919;
 //////////////////////////////////////////////////
 /* Function definitions                         */
 //////////////////////////////////////////////////
+void TriggerInspiration(object oPC, int nCombat);
+
 
 void PrepareArcDilSpell(object oPC, int nSpell)
 {
@@ -188,7 +190,8 @@ void SetInspiration(object oPC)
     for(i = FEAT_FONT_INSPIRATION_1; i <= FEAT_FONT_INSPIRATION_10; i++)
         if(GetHasFeat(i, oPC)) nFont++;
 
-    nInspiration += nFont * (1 + nFont + 1) / 2;	
+    //nInspiration += nFont * (1 + nFont + 1) / 2;	
+	nInspiration += nFont * (nFont + 1) / 2;
 	SetLocalInt(oPC, "InspirationPool", nInspiration);
 	FloatingTextStringOnCreature("Encounter begins with "+IntToString(nInspiration)+" inspiration", oPC, FALSE);
 }	
@@ -201,6 +204,8 @@ void ClearInspiration(object oPC)
 
 int ExpendInspiration(object oPC, int nCost)
 {
+	if (nCost <= 0) return FALSE;
+	
 	int nInspiration = GetLocalInt(oPC, "InspirationPool");
 	if (nInspiration >= nCost)
 	{
@@ -260,6 +265,21 @@ void FactotumTriggerAbil(object oPC, int nAbil)
     	
     IPSafeAddItemProperty(oSkin, ipIP, 60.0, X2_IP_ADDPROP_POLICY_KEEP_EXISTING, FALSE, FALSE); 	
 }
+
+void TriggerInspiration(object oPC, int nCombat)
+{
+	SetLocalInt(oPC, "InspirationHBRunning", TRUE);
+	DelayCommand(0.249, DeleteLocalInt(oPC, "InspirationHBRunning"));
+	int nCurrent = GetIsInCombat(oPC);
+	// We just entered combat
+	if (nCurrent == TRUE && nCombat == FALSE)
+		SetInspiration(oPC);
+	else if (nCurrent == FALSE && nCombat == TRUE) // Just left combat
+		ClearInspiration(oPC);
+ 
+    DelayCommand(0.25, TriggerInspiration(oPC, nCurrent));
+}
+
 
 /*void AddCunningBrillianceAbility(object oPC, int nAbil)
 {
