@@ -7,6 +7,8 @@
 /* Function Prototypes                          */
 //////////////////////////////////////////////////
 
+string GetSpellsKnown_Array(int nClass, int nSpellLevel = -1);
+
 //:: Returns true if oCaster's race can naturally cast sorcerer spells.
 int GetIsRHDSorcerer(object oCaster = OBJECT_SELF);
 
@@ -680,8 +682,36 @@ int PRCGetIsRealSpellKnownByClass(int nRealSpellID, int nClass, object oPC = OBJ
     // at this stage, prepared casters know the spell and only spontaneous classes need checking
     // there are exceptions and these need hardcoding:
 
-    if((GetSpellbookTypeForClass(nClass) == SPELLBOOK_TYPE_PREPARED) && nClass != CLASS_TYPE_ARCHIVIST)
-        return TRUE;
+	// Archivist special case - check both feats and persistant arrays  
+	if (nClass == CLASS_TYPE_ARCHIVIST)  
+	{  
+		// First check feat system (for backward compatibility)  
+		int nFeatID = StringToInt(Get2DACache(sFile, "FeatID", nSpellbookSpell));  
+		if (GetHasFeat(nFeatID, oPC))  
+			return TRUE;  
+		  
+		// Then check persistant spell arrays using GetSpellsKnown_Array()  
+		int nSpellLevel = StringToInt(Get2DACache(sFile, "Level", nSpellbookSpell));  
+		string sSpellbookArray = GetSpellsKnown_Array(nClass, nSpellLevel);  
+		  
+		int nSize = persistant_array_get_size(oPC, sSpellbookArray);  
+		int i;  
+		for (i = 0; i < nSize; i++)  
+		{  
+			int nStoredSpellbookID = persistant_array_get_int(oPC, sSpellbookArray, i);  
+			if (nStoredSpellbookID == nSpellbookSpell)  
+				return TRUE;  
+		}  
+		  
+		return FALSE;  
+	}  
+	  
+	// Other prepared casters use original logic  
+	if((GetSpellbookTypeForClass(nClass) == SPELLBOOK_TYPE_PREPARED) && nClass != CLASS_TYPE_ARCHIVIST)  
+		return TRUE;
+
+/*     if((GetSpellbookTypeForClass(nClass) == SPELLBOOK_TYPE_PREPARED) && nClass != CLASS_TYPE_ARCHIVIST)
+        return TRUE; */
 
     // spontaneous casters have all their known spells as hide feats
     // get the featID of the spell

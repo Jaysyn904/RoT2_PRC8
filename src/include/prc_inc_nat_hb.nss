@@ -174,20 +174,31 @@ void DoNaturalAttack(object oWeapon)
 	if(DEBUG) DoDebug(PRC_TEXT_WHITE + "initiating a secondary natural attack with "+GetName(oWeapon)+", attack mod " + IntToString(nAttackMod) + ", nStrHalf " + IntToString(nStrHalf));     
 
     PerformAttack(oTarget, 
-        oPC,                //
-        eInvalid,           //effect eSpecialEffect,
-        0.0,                //float eDuration = 0.0
-        nAttackMod,         //int iAttackBonusMod = 0
-        nStrHalf,                  //int iDamageModifier = Half strength
-        DAMAGE_TYPE_SLASHING,    //int iDamageType = DAMAGE_TYPE_SLASHING, otherwise it uses magical damage.
-        sMessageSuccess,    //sMessageSuccess
-        sMessageFailure,    //sMessageFailure
-        FALSE,              //int iTouchAttackType = FALSE
-        oWeaponR,      // we should have something in the right hand (might need it for some calculations)
-        oWeapon,      // we put the creature weapon in the left hand slot 
-        FALSE,             //offhand override (for half strength)
-        bCombatMode // prc scripted combat mode
-        );
+        oPC,                	//
+        eInvalid,           	//effect eSpecialEffect,
+        0.0,                	//float eDuration = 0.0
+        nAttackMod,				//int iAttackBonusMod = 0
+        nStrHalf,				//int iDamageModifier = Half strength
+        DAMAGE_TYPE_SLASHING,	//int iDamageType = DAMAGE_TYPE_SLASHING, otherwise it uses magical damage.
+        sMessageSuccess,    	//sMessageSuccess
+        sMessageFailure,    	//sMessageFailure
+        FALSE,              	//int iTouchAttackType = FALSE
+        oWeaponR,      			// we should have something in the right hand (might need it for some calculations)
+        oWeapon,      			// we put the creature weapon in the left hand slot 
+        FALSE,            		//offhand override (for half strength)
+        bCombatMode 			// prc scripted combat mode
+        );		
+		
+	//:: onHit processing for secondary natural attacks
+    if(GetLocalInt(oPC, "PRCCombat_StruckByAttack"))  
+    {  
+        // Apply onHit abilities from the creature weapon  
+        ApplyAllOnHitCastSpellsOnItemExcludingSubType(
+			IP_CONST_ONHIT_CASTSPELL_ONHIT_UNIQUEPOWER, oTarget, oWeapon, oPC);   
+          
+        // Clear the combat struck flag  
+        DeleteLocalInt(oPC, "PRCCombat_StruckByAttack");  
+    } 
 }
 
 void DoOffhandAttack(int nAttackMod)

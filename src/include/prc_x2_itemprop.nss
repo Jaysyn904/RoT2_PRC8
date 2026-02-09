@@ -210,6 +210,7 @@ int   IPDamageConstant(int nDamBon);
 
 #include "prc_ipfeat_const"	
 #include "inc_utility"
+#include "prc_craft_inc"
 
 //------------------------------------------------------------------------------
 //                         I M P L E M E N T A T I O N

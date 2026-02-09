@@ -70,6 +70,7 @@ const int METAPSIONIC_WIDEN         = 0x80;
 /// Quicken Power
 const int METAPSIONIC_QUICKEN       = 0x100;
 
+
 /// How much PP Chain Power costs to use
 const int METAPSIONIC_CHAIN_COST    = 6;
 /// How much PP Empower Power costs to use

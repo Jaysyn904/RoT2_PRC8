@@ -1074,8 +1074,8 @@ void DoWeaponEquip(object oPC, object oItem, int nHand)
     if(GetTag(oItem) == "PRC_PYRO_LASH_WHIP") return;
 
     //initialize variables
-    int nRealSize = PRCGetCreatureSize(oPC);  //size for Finesse/TWF
-    int nSize = nRealSize;                    //size for equipment restrictions
+    int nRealSize = PRCGetCreatureSize(oPC);	//:: size for Finesse/TWF
+    int nSize = nRealSize-2;					//:: size for equipment restrictions
     int nWeaponSize = GetWeaponSize(oItem);
     int nStrMod = GetAbilityModifier(ABILITY_STRENGTH, oPC);
     int nElfFinesse = GetAbilityModifier(ABILITY_DEXTERITY, oPC) - nStrMod;
@@ -1208,7 +1208,13 @@ void DoWeaponEquip(object oPC, object oItem, int nHand)
     else if(nBaseType == BASE_ITEM_ELVEN_COURTBLADE)
         DoEquipCourtblade(oPC, oItem);	
         
-    DoRacialEquip(oPC, nBaseType);    
+    DoRacialEquip(oPC, nBaseType); 
+
+	if(DEBUG) DoDebug("GetWeaponRanged: " + IntToString(GetWeaponRanged(oItem)));  
+	if(DEBUG) DoDebug("PRCLargeWeaponCheck: " + IntToString(PRCLargeWeaponCheck(nBaseType, nWeaponSize)));  
+	if(DEBUG) DoDebug("Size check - Weapon: " + IntToString(nWeaponSize) + ", Size: " + IntToString(nSize) + ", RealSize: " + IntToString(nRealSize));  
+	if(DEBUG) DoDebug("Offhand empty: " + IntToString(GetItemInSlot(INVENTORY_SLOT_LEFTHAND, oPC) == OBJECT_INVALID));  
+	if(DEBUG) DoDebug("RealSize > Small: " + IntToString(nRealSize > CREATURE_SIZE_SMALL));	
 }
 
 void DoWeaponsEquip(object oPC)

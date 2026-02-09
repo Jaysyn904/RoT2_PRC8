@@ -2549,6 +2549,13 @@
         "__struct_id": 8,
         "Mod_Hak": {
           "type": "cexostring",
+          "value": "prcx_shims"
+        }
+      },
+      {
+        "__struct_id": 8,
+        "Mod_Hak": {
+          "type": "cexostring",
           "value": "prc8_2das"
         }
       },
@@ -3041,6 +3048,21 @@
         "Name": {
           "type": "cexostring",
           "value": "PRC_DISABLE_WOL_AREA"
+        },
+        "Type": {
+          "type": "dword",
+          "value": 1
+        },
+        "Value": {
+          "type": "int",
+          "value": 1
+        }
+      },
+      {
+        "__struct_id": 0,
+        "Name": {
+          "type": "cexostring",
+          "value": "PRC_PRCX_ENABLED"
         },
         "Type": {
           "type": "dword",

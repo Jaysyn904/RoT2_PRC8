@@ -361,6 +361,12 @@ int IsSpellKnown(object oPlayer, int nClass, int spellId)
         int featID = JsonGetInt(JsonObjectGet(binderDict, IntToString(spellId)));
         return GetHasFeat(featID, oPlayer);
     }
+	
+    // Divine Surge Greater hardcoding to fix NUI display issue  
+    if (spellId == 15840 || spellId == 16051 || spellId == 16262)  
+    {  
+        spellId = MOVE_DS_GREATER_DIVINE_SURGE; // 17337  
+    }  	
 
     int currentSpell = spellId;
     int masterSpell = StringToInt(Get2DACache("spells", "Master", currentSpell));
@@ -843,3 +849,5 @@ int IsSpellbookNUIOpen(object oPC)
 
     return FALSE;
 }
+
+//:: void main(){}

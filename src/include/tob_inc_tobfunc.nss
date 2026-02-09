@@ -783,13 +783,17 @@ int GetFirstBladeMagicClassPosition(object oCreature = OBJECT_SELF)
 int CheckManeuverPrereqs(int nClass, int nPrereqs, int nDiscipline, object oPC)
 {
     // Checking to see what the name of the feat is, and the row number
-    /*if (DEBUG)
+/*     if (DEBUG)
     {
         DoDebug("CheckManeuverPrereqs: nFeat: " + IntToString(nFeat));
         string sFeatName = GetStringByStrRef(StringToInt(Get2DACache("feat", "FEAT", nFeat)));
         DoDebug("CheckManeuverPrereqs: sFeatName: " + sFeatName);
-    }*/
+    } */
 
+	    DoDebug("CheckManeuverPrereqs: nClass=" + IntToString(nClass) + 
+            " nDiscipline=" + IntToString(nDiscipline) + 
+            " nPrereqs=" + IntToString(nPrereqs));
+			
     // Prestige classes can only access certain disciplines
     if(!_AllowedDiscipline(oPC, nClass, nDiscipline))
         return FALSE;
